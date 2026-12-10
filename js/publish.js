@@ -11,15 +11,18 @@
   var pixelViz = null;
   var cells = [];
   var rafId = null;
-  var workAdded = false;
+  var favAdded = false;
+  var author = '';
 
   var nameEl = document.getElementById('publishName');
   var metaEl = document.getElementById('publishMeta');
+  var authorEl = document.getElementById('publishAuthorLine');
   var cardEl = document.getElementById('publishCard');
   var errorEl = document.getElementById('publishError');
   var btnPlay = document.getElementById('btnPlayPublish');
   var btnAdd = document.getElementById('btnAdd');
-  var linkMine = document.getElementById('linkMine');
+  var btnJourney = document.getElementById('btnJourneyFrom');
+  var linkCollection = document.getElementById('linkCollection');
   var statusEl = document.getElementById('publishStatus');
   var vizEl = document.getElementById('viz');
   var barGrid = document.getElementById('barGrid');
@@ -35,6 +38,7 @@
       var t = Chip.Codec.decode(payload);
       var name = params.get('n') || '';
       if (name) t.name = { zh: name, en: name };
+      author = params.get('a') || '';
       return t;
     } catch (e) {
       return null;
@@ -55,11 +59,16 @@
       metaEl.textContent = Chip.keyLabel(track.key, lang) + ' · ' + track.bpm + ' BPM · ' +
         track.melody.length + Chip.t('bars');
     }
+    if (authorEl) {
+      var who = author || (lang === 'zh' ? '匿名' : 'Anonymous');
+      authorEl.textContent = Chip.t('byAuthor', lang) + who;
+    }
     btnPlay.textContent = playing ? Chip.t('stop') : Chip.t('composePlay');
-    btnAdd.textContent = workAdded
-      ? Chip.t('addedToMine')
-      : ('＋ ' + Chip.t('addToMine'));
-    linkMine.textContent = Chip.t('viewMine');
+    btnAdd.textContent = favAdded
+      ? Chip.t('addedToFavorites')
+      : ('＋ ' + Chip.t('addToFavorites'));
+    btnJourney.textContent = Chip.t('journeyBtn');
+    linkCollection.textContent = Chip.t('viewFavorites');
   }
 
   function buildCells(n) {
@@ -122,16 +131,24 @@
     updateInfo();
   }
 
-  function addToMine() {
-    if (!track || workAdded) return;
-    var copy = JSON.parse(JSON.stringify(track));
-    copy.id = 'draft';
-    copy.series = 'custom';
-    Chip.Works.save(copy);
-    workAdded = true;
-    linkMine.hidden = false;
-    statusEl.textContent = Chip.t('addedToMine');
+  function addToFavorites() {
+    if (!track || favAdded) return;
+    Chip.Collection.save(track, author);
+    favAdded = true;
+    linkCollection.hidden = false;
+    statusEl.textContent = Chip.t('addedToFavorites');
     updateInfo();
+  }
+
+  function startJourneyFrom() {
+    if (!track) return;
+    try {
+      sessionStorage.setItem('chip8.journeySeed', JSON.stringify({
+        name: track.name,
+        track: track
+      }));
+    } catch (e) {}
+    window.location.href = 'journey.html';
   }
 
   function init() {
@@ -166,7 +183,8 @@
       Chip.Storage.set(Chip.Storage.KEYS.volume, v);
     });
 
-    btnAdd.addEventListener('click', addToMine);
+    btnAdd.addEventListener('click', addToFavorites);
+    btnJourney.addEventListener('click', startJourneyFrom);
     document.addEventListener('chip:langchange', updateInfo);
     updateInfo();
   }

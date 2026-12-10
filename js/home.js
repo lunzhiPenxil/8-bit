@@ -7,6 +7,7 @@
 
   var seriesGrid = document.getElementById('seriesGrid');
   var mineSection = document.getElementById('mineSection');
+  var collectionSection = document.getElementById('collectionSection');
 
   function tracksLabel(n) {
     return Chip.tracksLabel(n);
@@ -56,9 +57,30 @@
     mineSection.appendChild(card);
   }
 
+  function renderCollection() {
+    if (!collectionSection) return;
+    var lang = Chip.getLang();
+    var items = Chip.Collection ? Chip.Collection.list() : [];
+    collectionSection.innerHTML = '';
+    var card = document.createElement('a');
+    card.className = 'mine-card';
+    card.href = 'series.html?s=favorites';
+    card.innerHTML =
+      '<span class="mine-icon">★</span>' +
+      '<div class="mine-info">' +
+        '<div class="mine-title">' + Chip.t('collectionTitle', lang) + '</div>' +
+        '<div class="mine-sub">' +
+          (items.length ? tracksLabel(items.length) : Chip.t('emptyCollectionHint', lang)) +
+        '</div>' +
+      '</div>' +
+      '<span class="mine-enter">▶</span>';
+    collectionSection.appendChild(card);
+  }
+
   function renderAll() {
     renderSeries();
     renderMine();
+    renderCollection();
   }
 
   Chip.UI.initPage();

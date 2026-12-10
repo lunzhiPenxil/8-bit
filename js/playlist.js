@@ -9,9 +9,11 @@
   var params = new URLSearchParams(window.location.search);
   var seriesId = params.get('s') || 'classic';
   var isMine = seriesId === 'mine';
+  var isFavorites = seriesId === 'favorites';
   var series = Chip.getSeries(seriesId);
 
   var tracks = [];
+  var trackAuthors = [];
   var pageName = { zh: '', en: '' };
   var pageDesc = { zh: '', en: '' };
 
@@ -49,6 +51,12 @@
         .filter(function (t) { return t && t.melody && t.melody.length; });
       return;
     }
+    if (isFavorites) {
+      var items = Chip.Collection ? Chip.Collection.list() : [];
+      tracks = items.map(function (it) { return it.track; });
+      trackAuthors = items.map(function (it) { return it.author || ''; });
+      return;
+    }
     if (series) {
       tracks = Chip.tracksBySeries(series.id);
       pageName = series.name;
@@ -66,10 +74,18 @@
   /* ---------- 横幅 ---------- */
   function renderBanner() {
     var lang = Chip.getLang();
-    seriesNameEl.textContent = isMine ? Chip.t('mineTitle', lang) : pageName[lang];
-    seriesDescEl.textContent = isMine ? Chip.t('mineDesc', lang) : pageDesc[lang];
-    seriesMetaEl.textContent = Chip.tracksLabel(tracks.length, lang);
     if (isMine) {
+      seriesNameEl.textContent = Chip.t('mineTitle', lang);
+      seriesDescEl.textContent = Chip.t('mineDesc', lang);
+    } else if (isFavorites) {
+      seriesNameEl.textContent = Chip.t('collectionTitle', lang);
+      seriesDescEl.textContent = Chip.t('collectionDesc', lang);
+    } else {
+      seriesNameEl.textContent = pageName[lang];
+      seriesDescEl.textContent = pageDesc[lang];
+    }
+    seriesMetaEl.textContent = Chip.tracksLabel(tracks.length, lang);
+    if (isMine || isFavorites) {
       bannerImg.style.display = 'none';
       bannerEl.style.background = 'linear-gradient(135deg, #1c1030 0%, #0d0d1a 55%)';
     }
@@ -95,6 +111,17 @@
         '<div class="empty-title">' + Chip.t('emptyMine', lang) + '</div>' +
         '<p>' + Chip.t('emptyMineHint', lang) + '</p>' +
         '<a class="btn" href="custom.html">' + Chip.t('compose', lang) + '</a>' +
+      '</div>';
+  }
+
+  function renderEmptyCollection() {
+    var lang = Chip.getLang();
+    layoutEl.style.display = 'none';
+    emptyWrap.innerHTML =
+      '<div class="empty-state">' +
+        '<div class="empty-title">' + Chip.t('emptyCollection', lang) + '</div>' +
+        '<p>' + Chip.t('emptyCollectionHint', lang) + '</p>' +
+        '<a class="btn" href="index.html">' + Chip.t('backHome', lang) + '</a>' +
       '</div>';
   }
 
@@ -132,15 +159,17 @@
     var lang = Chip.getLang();
     playlistEl.innerHTML = '';
     tracks.forEach(function (t, i) {
+      var desc = Chip.trackDesc(t, lang);
+      if (isFavorites && trackAuthors[i]) {
+        desc = (lang === 'zh' ? '作者：' : 'by ') + trackAuthors[i] + ' · ' + desc;
+      }
       var item = document.createElement('div');
       item.className = 'track-item';
       item.innerHTML =
         '<div class="idx">' + String(i + 1).padStart(2, '0') + '</div>' +
         '<div><div class="name">' + trackName(t, i) + '</div>' +
-        '<div class="desc">' + Chip.trackDesc(t, lang) + '</div></div>' +
-        '<div class="eq"><span></span><span></span><span></span><span></span></div>' +
-        '<button class="journey-btn" title="从此曲出发随机旅程 / Random journey from this track" ' +
-          'aria-label="从此曲出发随机旅程 / Random journey from this track">◈</button>';
+        '<div class="desc">' + desc + '</div></div>' +
+        '<div class="eq"><span></span><span></span><span></span><span></span></div>';
       item.addEventListener('click', function () {
         if (engine.isPlaying()) {
           playTrack(i);
@@ -149,10 +178,6 @@
           updateActive();
           updatePlayerInfo();
         }
-      });
-      item.querySelector('.journey-btn').addEventListener('click', function (e) {
-        e.stopPropagation();
-        startJourneyFrom(t);
       });
       playlistEl.appendChild(item);
     });
@@ -281,10 +306,17 @@
         stopAll();
       }
     });
+
+    var btnJourney = document.getElementById('btnJourney');
+    if (btnJourney) {
+      btnJourney.addEventListener('click', function () {
+        if (tracks[currentTrack]) startJourneyFrom(tracks[currentTrack]);
+      });
+    }
   }
 
   document.addEventListener('chip:langchange', function () {
-    if (series || isMine) renderBanner();
+    if (series || isMine || isFavorites) renderBanner();
     if (tracks.length) {
       renderPlaylist();
       updatePlayerInfo();
@@ -295,11 +327,12 @@
   Chip.UI.initPage();
   loadTracks();
 
-  if (!isMine && !series) {
+  if (!isMine && !isFavorites && !series) {
     renderUnknown();
   } else if (!tracks.length) {
     renderBanner();
     if (isMine) renderEmptyMine();
+    else if (isFavorites) renderEmptyCollection();
     else renderUnknown();
   } else {
     renderBanner();

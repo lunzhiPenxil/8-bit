@@ -58,3 +58,10 @@
   text-align: center;
   min-height: 16px;
 }
+
+.publish-author {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--accent2);
+  letter-spacing: 1px;
+}

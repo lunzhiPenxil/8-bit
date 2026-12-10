@@ -190,31 +190,6 @@
   display: flex; gap: 2px; align-items: flex-end;
   height: 14px; margin-left: auto; flex-shrink: 0;
 }
-.track-item .journey-btn {
-  flex-shrink: 0;
-  font-family: inherit;
-  font-size: 12px;
-  line-height: 1;
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #14142a;
-  color: var(--dim);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all .15s;
-}
-.track-item .journey-btn:hover {
-  color: var(--accent2);
-  border-color: var(--accent2);
-  box-shadow: 0 0 10px #f6a4;
-}
-@media (max-width: 700px) {
-  .track-item .journey-btn { width: 32px; height: 32px; }
-}
 .track-item .eq span {
   width: 3px; height: 4px; background: var(--accent);
   border-radius: 1px; opacity: .3;

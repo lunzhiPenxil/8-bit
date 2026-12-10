@@ -40,6 +40,7 @@
   var publishNote = $('publishNote');
   var publishQr = $('publishQr');
   var exportStatus = $('exportStatus');
+  var publishAuthorInput = $('publishAuthor');
   var worksListEl = $('worksList');
   var toastEl = $('toast');
   var importFile = $('importFile');
@@ -458,7 +459,12 @@
     worksPane.hidden = pane !== 'works';
     modal.hidden = false;
     if (pane === 'export') exportStatus.textContent = '';
-    if (pane === 'publish') refreshPublish();
+    if (pane === 'publish') {
+      if (publishAuthorInput) {
+        publishAuthorInput.value = Chip.Storage.get(Chip.Storage.KEYS.author, '');
+      }
+      refreshPublish();
+    }
     if (pane === 'works') renderWorks();
   }
 
@@ -467,7 +473,8 @@
   }
 
   function refreshPublish() {
-    var url = Chip.Share.buildPublishUrl(state);
+    var author = publishAuthorInput ? publishAuthorInput.value.trim() : '';
+    var url = Chip.Share.buildPublishUrl(state, author);
     publishUrlValue = url || '';
     publishUrlInput.value = url || '';
     if (!url) {
@@ -554,6 +561,13 @@
     $('btnExportJson').addEventListener('click', function () {
       Chip.Share.exportJson(state);
     });
+
+    if (publishAuthorInput) {
+      publishAuthorInput.addEventListener('input', function () {
+        Chip.Storage.set(Chip.Storage.KEYS.author, publishAuthorInput.value.trim());
+        refreshPublish();
+      });
+    }
 
     importFile.addEventListener('change', function () {
       var f = importFile.files && importFile.files[0];
