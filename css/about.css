@@ -104,6 +104,7 @@
   border-left: 3px solid var(--accent2);
   border-radius: 8px;
 }
+.quote-intro { margin: 0 0 28px; }
 .quote-text {
   margin: 0 0 14px;
   font-size: 13px;
