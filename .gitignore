@@ -23,3 +23,6 @@ Desktop.ini
 
 # ZCode 工具目录
 .zcode/
+
+# 单文件构建产物
+dist-single/

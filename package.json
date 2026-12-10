@@ -1,0 +1,16 @@
+{
+  "name": "8-bit-chiptune",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "node scripts/build-single.mjs",
+    "build:all": "npm run build && npm run build:single",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  }
+}

@@ -19,31 +19,51 @@
 - **导出与导入**：导出 JSON / WAV 文件；导入 JSON 为独立入口
 - **中英双语**、**PWA 可安装**、离线可用（http(s) 下）
 
-## 运行
+## 运行与构建
 
-直接双击 `index.html` 即可使用（经典 `<script>` 加载，file:// 下可用）。或启动本地静态服务器：
+开发（Vite dev server，带热更新）：
 
 ```bash
-python -m http.server 8000
-# 打开 http://localhost:8000
+npm install
+npm run dev        # http://localhost:5173
 ```
+
+> 源码通过 ES module 入口加载，不能直接双击 HTML；需要离线单文件时使用下方构建产物。
+
+构建两种成品：
+
+```bash
+npm run build         # 多文件：dist/
+npm run build:single  # 单文件：dist-single/
+npm run build:all     # 两者都生成
+```
+
+- `dist/`：多文件成品，用于线上部署；包含分块 JS/CSS、manifest 与**构建时自动生成的 sw.js**（预缓存清单来自实际产物），PWA 需要 http(s)
+- `dist-single/`：每个页面一个自包含 HTML（JS/CSS/图标全部内联），可直接 `file://` 双击打开或单独分发；不含 PWA / Service Worker
 
 > 浏览器要求用户手势后才能启动音频，点击「播放/试听」即可。
 >
-> PWA 安装与离线缓存需要 http(s) 环境；file:// 下 localStorage 行为因浏览器而异，完整功能（作品保存、分享）建议通过本地服务器访问。
+> file:// 下 localStorage 行为因浏览器而异，完整功能建议通过 http(s) 访问。
 
 ## 目录结构
 
 ```
 8-bit/
+├── package.json               # 构建脚本（dev / build / build:single）
+├── vite.config.js             # 多页面构建配置（--mode single 为单文件模式）
 ├── index.html                 # 首页：系列卡片 + 我的作品
-├── series.html                # 系列页：?s=<seriesId> 或 s=mine
+├── series.html                # 系列页：?s=<seriesId> / s=mine / s=favorites
 ├── custom.html                # 谱曲器
 ├── journey.html               # 随机旅程
 ├── publish.html               # 发布作品（只读成品页）
 ├── about.html                 # 关于页
-├── manifest.webmanifest       # PWA 清单
-├── sw.js                      # Service Worker（离线缓存，修改资源后需 bump CACHE_VERSION）
+├── public/                    # 静态资源（构建时复制到产物根）
+│   ├── manifest.webmanifest   # PWA 清单
+│   └── assets/                # favicon 与 PWA 图标
+├── scripts/
+│   ├── plugin-inline.js       # 单文件内联插件
+│   ├── plugin-sw.js           # 构建时按产物生成 sw.js
+│   └── build-single.mjs       # 逐页构建单文件产物
 ├── css/
 │   ├── base.css               # 变量、重置、导航、按钮、页脚
 │   ├── playlist.css           # 首页卡片、系列页、播放器、像素可视化容器
@@ -52,6 +72,8 @@ python -m http.server 8000
 │   ├── publish.css            # 发布作品页
 │   └── about.css              # 关于页
 ├── js/
+│   ├── env.js                 # 构建环境标记（Vite DEV）
+│   ├── entries/               # 各页面 ES module 入口
 │   ├── config.js              # 音高表、音阶、波形、鼓预设、曲风默认值
 │   ├── storage.js             # localStorage 封装 + 我的作品 CRUD
 │   ├── i18n.js                # 双语资源、语言持久化、曲目描述
@@ -145,10 +167,11 @@ WAV 导出：44.1 kHz / 16-bit / 立体声，离线渲染一整遍循环并补 2
 
 ## 开发约定
 
-- **零依赖、零构建**：只使用原生 API；除二维码外不引入第三方库
-- **经典脚本**：按顺序加载并通过 `window.Chip` 命名空间共享，保证 file:// 可用（不要改用 ES modules）
+- **运行时零依赖**：页面代码只使用原生 API；唯一的构建依赖是 Vite
+- **构建方式**：源码为 ES module 入口（`js/entries/`），各模块仍通过 `window.Chip` 共享；不要恢复成裸 `<script>` 顺序引用
+- 新增页面：在 `vite.config.js` 的 `rollupOptions.input` 注册、创建 `js/entries/entry-*.js`，并把页面脚本替换为该入口
+- 修改 `css/`、`js/` 后重新构建；多文件构建的 `sw.js` 会按 `Chip.VERSION` 自动生成缓存版本，发布前记得提升版本号
 - 新增 UI 文案需同时补充中文与英文（`i18n.js` 或 `.zh`/`.en` 双 span）
-- 修改 `css/`、`js/` 或页面资源后，需同步更新 `sw.js` 的 `CACHE_VERSION`，否则已安装的 PWA 会继续使用旧缓存
 - 音频引擎的实时与离线路径共用 `scheduleBar`，新增音色/效果时两条路径都要验证
 
 ## 浏览器支持
