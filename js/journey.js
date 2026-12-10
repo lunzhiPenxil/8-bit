@@ -253,12 +253,17 @@
     rafId = requestAnimationFrame(tick);
   }
 
-  function playNext() {
+  function playNext(switchAt) {
     journey.step++;
     var track = buildTrack();
     journey.track = track;
     playing = true;
-    engine.play(track, { autoNext: true, onAutoNext: playNext });
+    engine.play(track, {
+      autoNext: true,
+      onAutoNext: playNext,
+      seamless: switchAt != null,
+      startAt: switchAt
+    });
     if (!cells.length) buildCells(BARS);
     clearVisuals();
     updateInfo();

@@ -278,7 +278,7 @@
   }
 
   /* ---------- 调度 ---------- */
-  function stopScheduler() {
+  function stopScheduler(seamlessAt) {
     if (schedulerId) {
       clearInterval(schedulerId);
       schedulerId = null;
@@ -294,10 +294,20 @@
         var now = ctx.currentTime;
         g.gain.cancelScheduledValues(now);
         g.gain.setValueAtTime(g.gain.value, now);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
-        setTimeout(function () {
-          try { g.disconnect(); } catch (e) {}
-        }, 260);
+        if (seamlessAt != null && seamlessAt > now) {
+          /* 无缝交接：旧轨保持到交接点，再在 0.15s 内淡出，避免切断残响 */
+          g.gain.setValueAtTime(g.gain.value, seamlessAt);
+          g.gain.linearRampToValueAtTime(0.0001, seamlessAt + 0.15);
+          var wait = Math.max(0, (seamlessAt - now + 0.35) * 1000);
+          setTimeout(function () {
+            try { g.disconnect(); } catch (e) {}
+          }, wait);
+        } else {
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          setTimeout(function () {
+            try { g.disconnect(); } catch (e) {}
+          }, 260);
+        }
       } catch (e) {
         try { g.disconnect(); } catch (ignored) {}
       }
@@ -305,16 +315,19 @@
     generation++;
   }
 
+  var SWITCH_LEAD_MS = 120;
+
   function scheduleAutoNext(gen, track, totalBars, barDur) {
     var switchAt = loopStartTime + ROUNDS_BEFORE_SWITCH * totalBars * barDur;
-    var delay = Math.max(0, (switchAt - ctx.currentTime) * 1000);
+    /* 提前 120ms 触发，让下一首在交接点之前完成生成与预排 */
+    var delay = Math.max(0, (switchAt - ctx.currentTime) * 1000 - SWITCH_LEAD_MS);
     if (switchTimer) {
       clearTimeout(switchTimer);
       switchTimer = null;
     }
     switchTimer = setTimeout(function () {
       if (gen === generation && autoNext && autoNextCallback) {
-        autoNextCallback();
+        autoNextCallback(switchAt);
       }
     }, delay);
   }
@@ -350,7 +363,10 @@
   function play(track, options) {
     options = options || {};
     if (!ctx) init();
-    stopScheduler();
+
+    var seamless = !!options.seamless;
+    var startAt = options.startAt;
+    stopScheduler(seamless && startAt != null ? startAt : null);
 
     currentTrack = track;
     autoNextCallback = options.onAutoNext || null;
@@ -359,10 +375,17 @@
     var gen = ++generation;
     var graph = createGraph(ctx, noiseBuffer, track, master);
     currentGraph = graph;
-    graph.gain.setValueAtTime(0, ctx.currentTime);
-    graph.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.06);
+    if (seamless) {
+      /* 交接模式：不做淡入，第一小节精确对齐上一首结束时刻 */
+      graph.gain.setValueAtTime(1, ctx.currentTime);
+    } else {
+      graph.gain.setValueAtTime(0, ctx.currentTime);
+      graph.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.06);
+    }
 
-    loopStartTime = ctx.currentTime + 0.12;
+    loopStartTime = (startAt != null && startAt > ctx.currentTime)
+      ? startAt
+      : ctx.currentTime + 0.12;
     barPtr = 0;
     playCount = 0;
     playing = true;

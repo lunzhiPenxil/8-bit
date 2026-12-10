@@ -6,7 +6,7 @@
   'use strict';
   var Chip = (window.Chip = window.Chip || {});
 
-  Chip.VERSION = '2.0.7';
+  Chip.VERSION = '2.0.8';
 
   /* ---------- 音高频率表（C2–E6，与 v1 完全一致） ---------- */
   Chip.F = {
