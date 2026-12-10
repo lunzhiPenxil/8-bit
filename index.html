@@ -4,50 +4,60 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>8-Bit 芯片音乐歌单</title>
+<title>8-Bit 芯片音乐</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/playlist.css">
 </head>
-<body class="lang-zh" data-title-zh="8-Bit 芯片音乐歌单" data-title-en="8-Bit Chiptune Playlist">
+<body class="lang-zh" data-title-zh="8-Bit 芯片音乐" data-title-en="8-Bit Chiptune">
 <div class="app">
 
-  <header>
+  <nav class="site-nav">
+    <a class="brand" href="index.html">8-BIT<span class="mark">▮</span></a>
+    <div class="nav-links">
+      <a class="nav-link active" href="index.html"><span class="zh">歌单</span><span class="en">PLAYLIST</span></a>
+      <a class="nav-link" href="custom.html"><span class="zh">谱曲</span><span class="en">COMPOSE</span></a>
+      <a class="nav-link" href="about.html"><span class="zh">关于</span><span class="en">ABOUT</span></a>
+    </div>
     <button class="lang-btn" id="langBtn">EN</button>
-    <h1>
-      <span class="zh">8-BIT <span class="hl">芯片音乐歌单</span></span>
-      <span class="en">CHIPTUNE <span class="hl">PLAYLIST</span></span>
-    </h1>
-    <div class="sub">
-      <span class="zh">10 首原创 8-bit 循环 · 纯代码生成</span>
-      <span class="en">10 ORIGINAL 8-BIT LOOPS · CODE-GENERATED</span>
-    </div>
-  </header>
+  </nav>
 
-  <div class="layout">
-    <div class="left">
-      <div id="playlist"></div>
-    </div>
-
-    <div class="right">
-      <div class="player">
-        <div class="now">
-          <div class="n" id="nowName">—</div>
-          <div class="i" id="nowInfo"></div>
-        </div>
-        <div class="pixel" id="viz"></div>
-        <div class="bargrid" id="barGrid"></div>
-        <div class="controls">
-          <button id="btnPlay">▶ 播放</button>
-          <button id="btnAuto">自动连播：关</button>
-        </div>
-        <div class="volume-row">
-          <span class="vol-label"><span class="zh">音量</span><span class="en">VOL</span></span>
-          <input type="range" id="volSlider" min="0" max="100" step="1" value="60" aria-label="Volume">
-          <span class="vol-val" id="volVal">60</span>
-        </div>
+  <main>
+    <section class="hero">
+      <h1>
+        <span class="zh">8-BIT <span class="hl">芯片音乐</span></span>
+        <span class="en">8-BIT <span class="hl">CHIPTUNE</span></span>
+      </h1>
+      <p class="hero-sub">
+        <span class="zh">原创循环 · 纯代码合成 · 支持自己谱曲</span>
+        <span class="en">ORIGINAL LOOPS · PURE CODE SYNTH · COMPOSE YOUR OWN</span>
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="series.html?s=classic">
+          <span class="zh">开始收听</span><span class="en">START LISTENING</span>
+        </a>
+        <a class="btn ghost" href="custom.html">
+          <span class="zh">自己谱曲</span><span class="en">COMPOSE</span>
+        </a>
       </div>
+    </section>
+
+    <div class="section-head">
+      <h2><span class="zh">系列</span><span class="en">SERIES</span></h2>
+      <span class="line"></span>
     </div>
-  </div>
+    <section class="series-grid" id="seriesGrid"></section>
+
+    <div class="section-head">
+      <h2><span class="zh">我的作品</span><span class="en">MY TRACKS</span></h2>
+      <span class="line"></span>
+    </div>
+    <section id="mineSection"></section>
+  </main>
+
+  <footer class="site-footer">
+    <span>AGPL-3.0 · <span class="zh">仑质</span><span class="en">LUNZHI</span></span>
+    <span id="version"></span>
+  </footer>
 
 </div>
 
@@ -57,8 +67,8 @@
 <script src="js/series.js"></script>
 <script src="js/tracks/tracks-classic.js"></script>
 <script src="js/tracks.js"></script>
-<script src="js/engine.js"></script>
+<script src="js/covers.js"></script>
 <script src="js/ui.js"></script>
-<script src="js/playlist.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>

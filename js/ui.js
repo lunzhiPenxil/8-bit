@@ -9,6 +9,8 @@
     /* 应用语言并绑定语言切换按钮（按钮 id 统一为 langBtn） */
     initPage: function () {
       Chip.applyLang();
+      var versionEl = document.getElementById('version');
+      if (versionEl) versionEl.textContent = 'v' + Chip.VERSION;
       var btn = document.getElementById('langBtn');
       if (btn) {
         btn.addEventListener('click', function () {

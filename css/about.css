@@ -1,0 +1,96 @@
+/* 8-Bit Chiptune — 关于页样式 */
+.about-page { max-width: 760px; margin: 0 auto; }
+
+.about-section { margin-bottom: 26px; }
+.about-section h2 {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin: 0 0 12px;
+  padding-left: 10px;
+  border-left: 3px solid var(--accent);
+  font-weight: 700;
+}
+
+.about-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+.about-card p {
+  font-size: 12px;
+  line-height: 1.95;
+  color: #a8a8bc;
+  margin: 0 0 10px;
+  letter-spacing: .4px;
+}
+.about-card p:last-child { margin-bottom: 0; }
+.about-card strong { color: var(--text); font-weight: 700; }
+
+.about-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.about-list li {
+  font-size: 12px;
+  line-height: 1.95;
+  color: #a8a8bc;
+  padding-left: 15px;
+  position: relative;
+  letter-spacing: .4px;
+}
+.about-list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: var(--accent2);
+}
+
+.series-lines { display: grid; gap: 12px; }
+.series-line {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.series-line .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
+}
+.series-line .nm {
+  color: var(--text);
+  letter-spacing: 1px;
+  font-size: 12.5px;
+  min-width: 84px;
+}
+.series-line .ds { color: var(--dim); font-size: 11px; }
+
+.about-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.badge {
+  font-size: 10px;
+  letter-spacing: 1px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--dim);
+  background: var(--panel2);
+}
+
+.about-sign {
+  margin-top: 34px;
+  text-align: center;
+  font-size: 10.5px;
+  color: var(--dim);
+  letter-spacing: 1.5px;
+  line-height: 2;
+}
+.about-sign .name { color: var(--accent2); }

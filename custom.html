@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>谱曲 · 8-Bit 芯片音乐</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/playlist.css">
+</head>
+<body class="lang-zh" data-title-zh="谱曲 · 8-Bit 芯片音乐" data-title-en="Compose · 8-Bit Chiptune">
+<div class="app">
+
+  <nav class="site-nav">
+    <a class="brand" href="index.html">8-BIT<span class="mark">▮</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html"><span class="zh">歌单</span><span class="en">PLAYLIST</span></a>
+      <a class="nav-link active" href="custom.html"><span class="zh">谱曲</span><span class="en">COMPOSE</span></a>
+      <a class="nav-link" href="about.html"><span class="zh">关于</span><span class="en">ABOUT</span></a>
+    </div>
+    <button class="lang-btn" id="langBtn">EN</button>
+  </nav>
+
+  <main class="about-page">
+    <section class="hero" style="padding: 18px 0 30px;">
+      <h1>
+        <span class="zh">8-BIT <span class="hl">谱曲器</span></span>
+        <span class="en">8-BIT <span class="hl">COMPOSER</span></span>
+      </h1>
+      <p class="hero-sub">
+        <span class="zh">写下旋律、贝斯与鼓，调出你自己的曲风</span>
+        <span class="en">Write melody, bass and drums — shape your own sound</span>
+      </p>
+    </section>
+
+    <div class="empty-state">
+      <div class="empty-title"><span class="zh">谱曲器正在搭建中</span><span class="en">COMPOSER IN PROGRESS</span></div>
+      <p>
+        <span class="zh">三轨网格编辑、音阶/自由卷帘切换与曲风维度面板即将上线。</span>
+        <span class="en">Three-lane grid editing, scale/chromatic modes and the style panel are on the way.</span>
+      </p>
+      <a class="btn" href="index.html"><span class="zh">先去听歌</span><span class="en">LISTEN FOR NOW</span></a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>AGPL-3.0 · <span class="zh">仑质</span><span class="en">LUNZHI</span></span>
+    <span id="version"></span>
+  </footer>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

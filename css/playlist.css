@@ -1,6 +1,161 @@
-/* 8-Bit Chiptune — 歌单页样式
- * 布局、曲目列表、播放器、波形、小节格、按钮、音量条。
+/* 8-Bit Chiptune — 歌单与系列页样式
+ * 首页系列卡片、系列页横幅、曲目列表、播放器、波形、小节格、音量条。
  */
+
+/* ==================== 首页 ==================== */
+
+/* ---------- 系列卡片网格 ---------- */
+.series-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 700px) {
+  .series-grid { grid-template-columns: 1fr; }
+}
+
+.series-card {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.series-card:hover {
+  border-color: var(--series-color, var(--accent));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .45);
+  transform: translateY(-2px);
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  background: #05050a;
+  border-bottom: 1px solid var(--border);
+}
+.cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  transition: transform .35s ease, filter .35s ease;
+}
+.series-card:hover .cover img { transform: scale(1.04); filter: brightness(1.12); }
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, .16) 2px 3px);
+  pointer-events: none;
+}
+
+.series-body { padding: 14px 16px 16px; }
+.series-name {
+  font-size: 15px;
+  letter-spacing: 2px;
+  color: var(--series-color, var(--accent));
+  text-shadow: 0 0 12px currentColor;
+  margin-bottom: 6px;
+}
+.series-desc {
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--dim);
+  letter-spacing: .5px;
+  min-height: 38px;
+}
+.series-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+}
+.series-meta .enter { color: var(--series-color, var(--accent)); font-size: 12px; }
+
+/* ---------- 我的作品入口 ---------- */
+.mine-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .2s, background .2s;
+}
+.mine-card:hover { border-color: var(--accent2); background: #141424; }
+.mine-icon { font-size: 22px; color: var(--accent2); text-shadow: 0 0 12px #f6a8; }
+.mine-info { flex: 1; min-width: 0; }
+.mine-title { font-size: 14px; letter-spacing: 2px; color: var(--text); }
+.mine-sub { font-size: 10.5px; color: var(--dim); margin-top: 4px; letter-spacing: 1px; }
+.mine-enter { color: var(--accent2); font-size: 12px; }
+
+/* ==================== 系列页 ==================== */
+
+/* ---------- 系列横幅 ---------- */
+.series-banner {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 24px;
+  background: #05050a;
+}
+.banner-cover { position: absolute; inset: 0; }
+.banner-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  opacity: .5;
+}
+.series-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(6, 6, 14, .94) 0%, rgba(6, 6, 14, .6) 55%, rgba(6, 6, 14, .3) 100%);
+  pointer-events: none;
+}
+.banner-inner { position: relative; z-index: 1; padding: 22px 26px 24px; }
+.back-link {
+  font-size: 10.5px;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+  text-decoration: none;
+}
+.back-link:hover { color: var(--accent); }
+.banner-title {
+  font-size: clamp(20px, 3.4vw, 30px);
+  letter-spacing: 4px;
+  color: var(--accent);
+  margin: 10px 0 8px;
+  text-shadow: 0 0 18px #7cf6;
+  font-weight: 700;
+}
+.banner-desc {
+  font-size: 11.5px;
+  color: #9a9aad;
+  line-height: 1.8;
+  letter-spacing: 1px;
+  max-width: 560px;
+  margin: 0 0 12px;
+}
+.banner-meta {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--accent2);
+}
 
 /* ---------- 布局 ---------- */
 .layout {
@@ -181,7 +336,31 @@
   cursor: pointer;
 }
 
+/* ---------- 空状态 ---------- */
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 46px 22px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--dim);
+}
+.empty-state .empty-title {
+  font-size: 14px;
+  letter-spacing: 4px;
+  color: var(--accent2);
+  margin-bottom: 10px;
+}
+.empty-state p {
+  margin: 0 0 18px;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  line-height: 1.9;
+}
+
 @media (max-width: 520px) {
   .pixel { height: 104px; }
   .volume-row input[type="range"] { width: 120px; }
+  .banner-inner { padding: 18px 18px 20px; }
+  .series-desc { min-height: 0; }
 }

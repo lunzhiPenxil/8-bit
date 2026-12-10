@@ -1,11 +1,27 @@
-/* 8-Bit Chiptune — 歌单页逻辑
- * 列表渲染、播放控制、可视化、音量、自动连播。
+/* 8-Bit Chiptune — 系列页
+ * 读取 ?s=<seriesId>（或 s=mine），渲染横幅、曲目列表与播放器。
  */
 (function () {
   'use strict';
   var Chip = window.Chip;
   var engine = Chip.Engine;
-  var tracks = Chip.TRACKS;
+
+  var params = new URLSearchParams(window.location.search);
+  var seriesId = params.get('s') || 'classic';
+  var isMine = seriesId === 'mine';
+  var series = Chip.getSeries(seriesId);
+
+  var tracks = [];
+  var pageName = { zh: '', en: '' };
+  var pageDesc = { zh: '', en: '' };
+
+  var bannerEl = document.getElementById('banner');
+  var bannerImg = document.getElementById('bannerImg');
+  var seriesNameEl = document.getElementById('seriesName');
+  var seriesDescEl = document.getElementById('seriesDesc');
+  var seriesMetaEl = document.getElementById('seriesMeta');
+  var layoutEl = document.getElementById('seriesLayout');
+  var emptyWrap = document.getElementById('emptyWrap');
 
   var playlistEl = document.getElementById('playlist');
   var vizEl = document.getElementById('viz');
@@ -23,8 +39,66 @@
   var bars = [];
   var cells = [];
   var vizUsableH = 100;
-
   var MIN_H = 8;
+
+  /* ---------- 数据 ---------- */
+  function loadTracks() {
+    if (isMine) {
+      var works = Chip.Storage.getJSON(Chip.Storage.KEYS.userTracks, []);
+      if (!Array.isArray(works)) works = [];
+      tracks = works
+        .map(function (w) { return w && w.track; })
+        .filter(function (t) { return t && t.melody && t.melody.length; });
+      return;
+    }
+    if (series) {
+      tracks = Chip.tracksBySeries(series.id);
+      pageName = series.name;
+      pageDesc = series.desc;
+      document.body.style.setProperty('--accent', series.color);
+      bannerImg.src = Chip.Covers.get(series);
+    }
+  }
+
+  function trackName(t, i) {
+    var name = t.name && t.name[Chip.getLang()];
+    return name || (Chip.t('track') + ' ' + (i + 1));
+  }
+
+  /* ---------- 横幅 ---------- */
+  function renderBanner() {
+    var lang = Chip.getLang();
+    seriesNameEl.textContent = isMine ? Chip.t('mineTitle', lang) : pageName[lang];
+    seriesDescEl.textContent = isMine ? Chip.t('mineDesc', lang) : pageDesc[lang];
+    seriesMetaEl.textContent = Chip.tracksLabel(tracks.length, lang);
+    if (isMine) {
+      bannerImg.style.display = 'none';
+      bannerEl.style.background = 'linear-gradient(135deg, #1c1030 0%, #0d0d1a 55%)';
+    }
+  }
+
+  function renderUnknown() {
+    var lang = Chip.getLang();
+    bannerEl.style.display = 'none';
+    layoutEl.style.display = 'none';
+    emptyWrap.innerHTML =
+      '<div class="empty-state">' +
+        '<div class="empty-title">' + Chip.t('unknownSeries', lang) + '</div>' +
+        '<p>' + Chip.t('unknownSeriesHint', lang) + '</p>' +
+        '<a class="btn" href="index.html">' + Chip.t('backHome', lang) + '</a>' +
+      '</div>';
+  }
+
+  function renderEmptyMine() {
+    var lang = Chip.getLang();
+    layoutEl.style.display = 'none';
+    emptyWrap.innerHTML =
+      '<div class="empty-state">' +
+        '<div class="empty-title">' + Chip.t('emptyMine', lang) + '</div>' +
+        '<p>' + Chip.t('emptyMineHint', lang) + '</p>' +
+        '<a class="btn" href="custom.html">' + Chip.t('compose', lang) + '</a>' +
+      '</div>';
+  }
 
   /* ---------- 可视化波形条 ---------- */
   function buildBars() {
@@ -69,7 +143,7 @@
     }
   }
 
-  /* ---------- 曲目列表 ---------- */
+  /* ---------- 列表 ---------- */
   function buildBarGrid(n) {
     barGridEl.innerHTML = '';
     cells = [];
@@ -89,7 +163,7 @@
       item.className = 'track-item';
       item.innerHTML =
         '<div class="idx">' + String(i + 1).padStart(2, '0') + '</div>' +
-        '<div><div class="name">' + t.name[lang] + '</div>' +
+        '<div><div class="name">' + trackName(t, i) + '</div>' +
         '<div class="desc">' + Chip.trackDesc(t, lang) + '</div></div>' +
         '<div class="eq"><span></span><span></span><span></span><span></span></div>';
       item.addEventListener('click', function () {
@@ -115,8 +189,9 @@
 
   function updatePlayerInfo() {
     var t = tracks[currentTrack];
+    if (!t) return;
     var lang = Chip.getLang();
-    nowNameEl.textContent = t.name[lang];
+    nowNameEl.textContent = trackName(t, currentTrack);
     nowInfoEl.textContent = Chip.trackDesc(t, lang);
     btnPlay.textContent = engine.isPlaying() ? Chip.t('stop', lang) : Chip.t('play', lang);
     btnAuto.textContent = autoNext ? Chip.t('autoOn', lang) : Chip.t('autoOff', lang);
@@ -169,50 +244,67 @@
   }
 
   /* ---------- 事件 ---------- */
-  btnPlay.addEventListener('click', function () {
-    if (!engine.isPlaying()) {
-      var ctx = engine.init();
-      var start = function () {
-        playTrack(currentTrack);
-        measureViz();
-        animate();
-      };
-      if (ctx.state === 'suspended' && ctx.resume) {
-        ctx.resume().then(start, start);
+  function bindEvents() {
+    btnPlay.addEventListener('click', function () {
+      if (!engine.isPlaying()) {
+        var ctx = engine.init();
+        var start = function () {
+          playTrack(currentTrack);
+          measureViz();
+          animate();
+        };
+        if (ctx.state === 'suspended' && ctx.resume) {
+          ctx.resume().then(start, start);
+        } else {
+          start();
+        }
       } else {
-        start();
+        stopAll();
       }
-    } else {
-      stopAll();
-    }
-  });
+    });
 
-  btnAuto.addEventListener('click', function () {
-    autoNext = !autoNext;
-    engine.setAutoNext(autoNext);
-    updatePlayerInfo();
-  });
+    btnAuto.addEventListener('click', function () {
+      autoNext = !autoNext;
+      engine.setAutoNext(autoNext);
+      updatePlayerInfo();
+    });
 
-  volSlider.addEventListener('input', function () {
-    var v = volSlider.value / 100;
-    engine.setVolume(v);
-    volVal.textContent = Math.round(v * 100);
-  });
+    volSlider.addEventListener('input', function () {
+      var v = volSlider.value / 100;
+      engine.setVolume(v);
+      volVal.textContent = Math.round(v * 100);
+    });
+  }
 
   document.addEventListener('chip:langchange', function () {
-    renderPlaylist();
-    updatePlayerInfo();
+    if (series || isMine) renderBanner();
+    if (tracks.length) {
+      renderPlaylist();
+      updatePlayerInfo();
+    }
   });
 
   window.addEventListener('resize', measureViz);
 
   /* ---------- 初始化 ---------- */
   Chip.UI.initPage();
-  buildBars();
-  measureViz();
-  engine.setVolume(0.6);
-  volSlider.value = 60;
-  volVal.textContent = '60';
-  renderPlaylist();
-  updatePlayerInfo();
+  loadTracks();
+
+  if (!isMine && !series) {
+    renderUnknown();
+  } else if (!tracks.length) {
+    renderBanner();
+    if (isMine) renderEmptyMine();
+    else renderUnknown();
+  } else {
+    renderBanner();
+    buildBars();
+    measureViz();
+    engine.setVolume(0.6);
+    volSlider.value = 60;
+    volVal.textContent = '60';
+    renderPlaylist();
+    updatePlayerInfo();
+    bindEvents();
+  }
 })();

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>8-Bit 芯片音乐</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/playlist.css">
+</head>
+<body class="lang-zh" data-title-zh="8-Bit 芯片音乐" data-title-en="8-Bit Chiptune">
+<div class="app">
+
+  <nav class="site-nav">
+    <a class="brand" href="index.html">8-BIT<span class="mark">▮</span></a>
+    <div class="nav-links">
+      <a class="nav-link active" href="index.html"><span class="zh">歌单</span><span class="en">PLAYLIST</span></a>
+      <a class="nav-link" href="custom.html"><span class="zh">谱曲</span><span class="en">COMPOSE</span></a>
+      <a class="nav-link" href="about.html"><span class="zh">关于</span><span class="en">ABOUT</span></a>
+    </div>
+    <button class="lang-btn" id="langBtn">EN</button>
+  </nav>
+
+  <main>
+    <section class="series-banner" id="banner">
+      <div class="banner-cover"><img id="bannerImg" alt=""></div>
+      <div class="banner-inner">
+        <a class="back-link" href="index.html"><span class="zh">← 全部系列</span><span class="en">← ALL SERIES</span></a>
+        <h1 class="banner-title" id="seriesName">—</h1>
+        <p class="banner-desc" id="seriesDesc"></p>
+        <div class="banner-meta" id="seriesMeta"></div>
+      </div>
+    </section>
+
+    <div class="layout" id="seriesLayout">
+      <div class="left">
+        <div id="playlist"></div>
+      </div>
+
+      <div class="right">
+        <div class="player">
+          <div class="now">
+            <div class="n" id="nowName">—</div>
+            <div class="i" id="nowInfo"></div>
+          </div>
+          <div class="pixel" id="viz"></div>
+          <div class="bargrid" id="barGrid"></div>
+          <div class="controls">
+            <button id="btnPlay">▶ 播放</button>
+            <button id="btnAuto">自动连播：关</button>
+          </div>
+          <div class="volume-row">
+            <span class="vol-label"><span class="zh">音量</span><span class="en">VOL</span></span>
+            <input type="range" id="volSlider" min="0" max="100" step="1" value="60" aria-label="Volume">
+            <span class="vol-val" id="volVal">60</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="emptyWrap"></div>
+  </main>
+
+  <footer class="site-footer">
+    <span>AGPL-3.0 · <span class="zh">仑质</span><span class="en">LUNZHI</span></span>
+    <span id="version"></span>
+  </footer>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/series.js"></script>
+<script src="js/tracks/tracks-classic.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/covers.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/playlist.js"></script>
+</body>
+</html>

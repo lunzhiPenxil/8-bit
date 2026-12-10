@@ -16,7 +16,22 @@
       autoOff: '自动连播：关',
       bars: ' 小节',
       volume: '音量',
-      track: '曲目'
+      track: '曲目',
+      homeTitle: '8-Bit 芯片音乐',
+      homeSub: '原创循环 · 纯代码合成 · 支持自己谱曲',
+      startListen: '开始收听',
+      compose: '自己谱曲',
+      series: '系列',
+      tracksUnit: '首',
+      mineTitle: '我的作品',
+      mineDesc: '在谱曲器中创作并保存的循环。',
+      mineEmpty: '还没有作品。去谱曲器创作第一段循环吧。',
+      backToList: '← 全部系列',
+      unknownSeries: '未找到该系列',
+      unknownSeriesHint: '链接可能已失效，回到首页选择一个系列。',
+      backHome: '返回首页',
+      emptyMine: '还没有作品',
+      emptyMineHint: '打开谱曲器，写下你的第一段 8-bit 循环。'
     },
     en: {
       langButton: '中',
@@ -27,7 +42,22 @@
       autoOff: 'Auto-Play: Off',
       bars: ' bars',
       volume: 'VOL',
-      track: 'TRACK'
+      track: 'TRACK',
+      homeTitle: '8-Bit Chiptune',
+      homeSub: 'ORIGINAL LOOPS · PURE CODE SYNTH · COMPOSE YOUR OWN',
+      startListen: 'START LISTENING',
+      compose: 'COMPOSE',
+      series: 'SERIES',
+      tracksUnit: 'TRACKS',
+      mineTitle: 'MY TRACKS',
+      mineDesc: 'Loops created and saved in the composer.',
+      mineEmpty: 'No tracks yet. Create your first loop in the composer.',
+      backToList: '← ALL SERIES',
+      unknownSeries: 'SERIES NOT FOUND',
+      unknownSeriesHint: 'This link may be outdated. Pick a series from the home page.',
+      backHome: 'BACK HOME',
+      emptyMine: 'NO TRACKS YET',
+      emptyMineHint: 'Open the composer and write your first 8-bit loop.'
     }
   };
 
@@ -62,6 +92,14 @@
     var l = lang || Chip.getLang();
     return Chip.keyLabel(track.key, l) + ' · ' + track.bpm + ' BPM · ' +
       track.melody.length + Chip.I18N[l].bars;
+  };
+
+  /* 曲目数量："10 首" / "10 TRACKS"（英文单数 "1 TRACK"） */
+  Chip.tracksLabel = function (n, lang) {
+    var l = lang || Chip.getLang();
+    var unit = Chip.t('tracksUnit', l);
+    if (l === 'en' && n === 1) unit = 'TRACK';
+    return n + ' ' + unit;
   };
 
   /* 应用语言到当前页面：body class、html lang、按钮、页面标题 */
