@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08080f">
+<title>随机旅程 · 8-Bit 芯片音乐</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/playlist.css">
+<link rel="stylesheet" href="css/journey.css">
+</head>
+<body class="lang-zh" data-title-zh="随机旅程 · 8-Bit 芯片音乐" data-title-en="Random Journey · 8-Bit Chiptune">
+<div class="app">
+
+  <nav class="site-nav">
+    <a class="brand" href="index.html">8-BIT<span class="mark">▮</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html"><span class="zh">歌单</span><span class="en">PLAYLIST</span></a>
+      <a class="nav-link" href="custom.html"><span class="zh">谱曲</span><span class="en">COMPOSE</span></a>
+      <a class="nav-link" href="about.html"><span class="zh">关于</span><span class="en">ABOUT</span></a>
+    </div>
+    <button class="lang-btn" id="langBtn">EN</button>
+  </nav>
+
+  <main class="journey-main">
+    <section class="journey-hero">
+      <h1>
+        <span class="zh">8-BIT <span class="hl">随机旅程</span></span>
+        <span class="en">8-BIT <span class="hl">RANDOM JOURNEY</span></span>
+      </h1>
+      <p class="hero-sub">
+        <span class="zh">保守随机 · 参数缓慢漂移 · 自动连续播放</span>
+        <span class="en">SLOW DRIFT · ENDLESS AUTO-PLAY</span>
+      </p>
+    </section>
+
+    <div class="journey-card">
+      <div class="journey-head">
+        <div class="journey-step" id="journeyStep">—</div>
+        <div class="journey-style" id="journeyStyle">—</div>
+      </div>
+      <div class="journey-meta" id="journeyMeta"></div>
+
+      <div class="pixel" id="viz"></div>
+      <div class="bargrid" id="barGrid"></div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnJourney">▶ 开始旅程</button>
+      </div>
+
+      <div class="volume-row">
+        <span class="vol-label"><span class="zh">音量</span><span class="en">VOL</span></span>
+        <input type="range" id="volSlider" min="0" max="100" step="1" value="60" aria-label="Volume">
+        <span class="vol-val" id="volVal">60</span>
+      </div>
+
+      <p class="journey-note">
+        <span class="zh">每次只做小幅变化：BPM 在风格模板内漂移，调性与音色大概率延续上一首，偶尔切换到相邻风格；每首播完自动生成下一首。</span>
+        <span class="en">Small steps only: BPM drifts inside the style template, key and timbre usually continue, and the style occasionally shifts to a neighbour. A new track is generated after each loop.</span>
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>AGPL-3.0 · <span class="zh">仑质</span><span class="en">LUNZHI</span></span>
+    <span id="version"></span>
+  </footer>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/generate.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/journey.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>
