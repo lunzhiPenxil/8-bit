@@ -38,11 +38,10 @@
     }
   ];
 
-  var BARS = 8;
   var VIZ_BARS = 24;
   var MIN_H = 8;
 
-  var journey = { step: 0, templateIndex: 0, cfg: null, track: null, seed: null, seedName: null };
+  var journey = { step: 0, templateIndex: 0, cfg: null, track: null, seed: null, seedName: null, bars: 8, seedCfg: null };
   var playing = false;
   var vizBars = [];
   var cells = [];
@@ -89,6 +88,8 @@
 
   function initCfgFromSeed(track) {
     journey.templateIndex = nearestTemplate(track.bpm || 120);
+    var bars = track.melody && track.melody.length ? track.melody.length : 8;
+    journey.bars = Math.max(1, Math.min(32, bars));
     journey.cfg = {
       bpm: track.bpm || 120,
       root: (track.key && track.key.root) || 'C',
@@ -99,7 +100,19 @@
       cutoff: track.cutoff == null ? 1 : track.cutoff,
       echo: track.echo || 0,
       reverb: track.reverb || 0,
-      noteLen: track.noteLen == null ? 0.92 : track.noteLen
+      noteLen: track.noteLen == null ? 0.92 : track.noteLen,
+      leadVol: track.leadVol == null ? 0.08 : track.leadVol,
+      bassVol: track.bassVol == null ? 0.22 : track.bassVol,
+      drumVol: track.drumVol == null ? 1 : track.drumVol
+    };
+    /* 记住种子参数：漂移范围至少包含起点值，避免立刻被模板范围拉走 */
+    journey.seedCfg = {
+      bpm: journey.cfg.bpm,
+      swing: journey.cfg.swing,
+      cutoff: journey.cfg.cutoff,
+      echo: journey.cfg.echo,
+      reverb: journey.cfg.reverb,
+      noteLen: journey.cfg.noteLen
     };
   }
 
@@ -116,6 +129,12 @@
     } catch (e) {}
   }
 
+  function seedRange(lo, hi, key) {
+    if (!journey.seedCfg) return [lo, hi];
+    var v = journey.seedCfg[key];
+    return [Math.min(lo, v), Math.max(hi, v)];
+  }
+
   function nextConfig() {
     var prev = journey.cfg;
     if (!prev) {
@@ -129,16 +148,26 @@
     var cfg = {};
 
     if (prev) {
-      cfg.bpm = Math.round(clamp(prev.bpm + randRange(-6, 6), t.bpm[0], t.bpm[1]));
-      cfg.root = Math.random() < 0.65 ? prev.root : pick(Chip.ROOTS);
-      cfg.mode = Math.random() < 0.6 ? prev.mode : pick(t.modes);
+      var bpmRange = seedRange(t.bpm[0], t.bpm[1], 'bpm');
+      var swingRange = seedRange(t.swing[0], t.swing[1], 'swing');
+      var cutoffRange = seedRange(t.cutoff[0], t.cutoff[1], 'cutoff');
+      var echoRange = seedRange(t.echo[0], t.echo[1], 'echo');
+      var reverbRange = seedRange(t.reverb[0], t.reverb[1], 'reverb');
+      var noteLenRange = seedRange(t.noteLen[0], t.noteLen[1], 'noteLen');
+
+      cfg.bpm = Math.round(clamp(prev.bpm + randRange(-6, 6), bpmRange[0], bpmRange[1]));
+      cfg.root = Math.random() < 0.7 ? prev.root : pick(Chip.ROOTS);
+      cfg.mode = Math.random() < 0.65 ? prev.mode : pick(t.modes);
       cfg.leadWave = Math.random() < 0.8 ? prev.leadWave : pick(t.waves);
       cfg.bassWave = Math.random() < 0.8 ? prev.bassWave : pick(t.waves);
-      cfg.swing = clamp(prev.swing + randRange(-0.03, 0.03), t.swing[0], t.swing[1]);
-      cfg.cutoff = clamp(prev.cutoff + randRange(-0.04, 0.04), t.cutoff[0], t.cutoff[1]);
-      cfg.echo = clamp(prev.echo + randRange(-0.03, 0.03), t.echo[0], t.echo[1]);
-      cfg.reverb = clamp(prev.reverb + randRange(-0.03, 0.03), t.reverb[0], t.reverb[1]);
-      cfg.noteLen = clamp(prev.noteLen + randRange(-0.08, 0.08), t.noteLen[0], t.noteLen[1]);
+      cfg.swing = clamp(prev.swing + randRange(-0.03, 0.03), swingRange[0], swingRange[1]);
+      cfg.cutoff = clamp(prev.cutoff + randRange(-0.04, 0.04), cutoffRange[0], cutoffRange[1]);
+      cfg.echo = clamp(prev.echo + randRange(-0.03, 0.03), echoRange[0], echoRange[1]);
+      cfg.reverb = clamp(prev.reverb + randRange(-0.03, 0.03), reverbRange[0], reverbRange[1]);
+      cfg.noteLen = clamp(prev.noteLen + randRange(-0.08, 0.08), noteLenRange[0], noteLenRange[1]);
+      cfg.leadVol = clamp((prev.leadVol == null ? 0.08 : prev.leadVol) + randRange(-0.005, 0.005), 0.04, 0.14);
+      cfg.bassVol = clamp((prev.bassVol == null ? 0.22 : prev.bassVol) + randRange(-0.01, 0.01), 0.1, 0.32);
+      cfg.drumVol = clamp((prev.drumVol == null ? 1 : prev.drumVol) + randRange(-0.02, 0.02), 0.6, 1);
     } else {
       cfg.bpm = Math.round(randRange(t.bpm[0], t.bpm[1]));
       cfg.root = pick(Chip.ROOTS);
@@ -150,6 +179,9 @@
       cfg.echo = randRange(t.echo[0], t.echo[1]);
       cfg.reverb = randRange(t.reverb[0], t.reverb[1]);
       cfg.noteLen = randRange(t.noteLen[0], t.noteLen[1]);
+      cfg.leadVol = 0.08;
+      cfg.bassVol = 0.22;
+      cfg.drumVol = 1;
     }
 
     cfg.swing = round2(cfg.swing);
@@ -157,6 +189,9 @@
     cfg.echo = round2(cfg.echo);
     cfg.reverb = round2(cfg.reverb);
     cfg.noteLen = round2(cfg.noteLen);
+    cfg.leadVol = round2(cfg.leadVol);
+    cfg.bassVol = round2(cfg.bassVol);
+    cfg.drumVol = round2(cfg.drumVol);
 
     journey.cfg = cfg;
     return cfg;
@@ -165,7 +200,7 @@
   function buildTrack() {
     var cfg = nextConfig();
     var melody = [];
-    for (var b = 0; b < BARS; b++) {
+    for (var b = 0; b < journey.bars; b++) {
       melody.push([null, null, null, null, null, null, null, null]);
     }
     var track = {
@@ -177,9 +212,9 @@
       melody: melody,
       bass: [],
       drums: {},
-      leadVol: 0.08,
-      bassVol: 0.22,
-      drumVol: 1,
+      leadVol: cfg.leadVol,
+      bassVol: cfg.bassVol,
+      drumVol: cfg.drumVol,
       noteLen: cfg.noteLen,
       octave: 0,
       swing: cfg.swing,
@@ -315,7 +350,9 @@
       seamless: switchAt != null,
       startAt: switchAt
     });
-    if (!cells.length) buildCells(BARS);
+    if (!cells.length || cells.length !== track.melody.length) {
+      buildCells(track.melody.length);
+    }
     clearVisuals();
     updateInfo();
     updateButton();
@@ -351,7 +388,7 @@
     loadSeed();
     buildViz();
     measureViz();
-    buildCells(BARS);
+    buildCells(journey.bars);
 
     var savedVol = Chip.Storage.getNumber(Chip.Storage.KEYS.volume, 0.6);
     engine.setVolume(savedVol);
