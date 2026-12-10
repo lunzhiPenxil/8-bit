@@ -1,0 +1,187 @@
+/* 8-Bit Chiptune — 歌单页样式
+ * 布局、曲目列表、播放器、波形、小节格、按钮、音量条。
+ */
+
+/* ---------- 布局 ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) 1fr;
+  gap: 22px;
+  align-items: stretch;
+}
+@media (max-width: 780px) {
+  .layout { grid-template-columns: 1fr; }
+}
+
+/* ---------- 曲目列表 ---------- */
+.track-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 13px; margin-bottom: 8px;
+  background: var(--panel); border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: 5px; cursor: pointer;
+  transition: all .15s ease;
+}
+.track-item:hover { border-color: #3a3a5e; border-left-color: #3a3a5e; }
+.track-item.active {
+  border-color: var(--accent); border-left-color: var(--accent);
+  background: #14142a; box-shadow: 0 0 16px #7cf2;
+}
+.track-item .idx { font-size: 11px; color: var(--dim); width: 18px; flex-shrink: 0; }
+.track-item.active .idx { color: var(--accent); }
+.track-item .name { font-size: 13.5px; letter-spacing: .5px; }
+.track-item .desc { font-size: 10.5px; color: var(--dim); margin-top: 3px; letter-spacing: .5px; }
+.track-item .eq {
+  display: flex; gap: 2px; align-items: flex-end;
+  height: 14px; margin-left: auto; flex-shrink: 0;
+}
+.track-item .eq span {
+  width: 3px; height: 4px; background: var(--accent);
+  border-radius: 1px; opacity: .3;
+}
+.track-item.active .eq span {
+  opacity: 1; animation: eq .8s ease-in-out infinite;
+}
+.track-item.active .eq span:nth-child(1) { animation-delay: 0s; }
+.track-item.active .eq span:nth-child(2) { animation-delay: .15s; }
+.track-item.active .eq span:nth-child(3) { animation-delay: .3s; }
+.track-item.active .eq span:nth-child(4) { animation-delay: .45s; }
+@keyframes eq {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
+/* ---------- 播放器 ---------- */
+.player {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 26px 24px;
+  min-width: 0;
+}
+.now {
+  display: flex; align-items: baseline; gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 16px; margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.now .n { font-size: 18px; letter-spacing: 2px; color: var(--accent); }
+.now .i { font-size: 11px; color: var(--dim); letter-spacing: 1px; }
+
+/* 波形图 */
+.pixel {
+  position: relative;
+  display: flex;
+  gap: clamp(2px, 0.5vw, 5px);
+  height: 128px;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 16px 0 6px;
+  padding: 0 2px 6px;
+  overflow: hidden;
+  border-bottom: 1px solid #1c1c33;
+}
+.pixel .bar {
+  width: clamp(4px, 1.2vw, 9px);
+  height: 8px;
+  background: var(--accent);
+  border-radius: 1px 1px 0 0;
+  box-shadow: 0 0 9px #4af8;
+  flex-shrink: 0;
+  will-change: height;
+}
+
+/* 小节格 */
+.bargrid {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  margin: 14px 0 22px;
+  justify-content: center;
+}
+.bargrid .cell {
+  width: clamp(5px, 1vw, 8px);
+  height: clamp(5px, 1vw, 8px);
+  background: #1b1b30;
+  border-radius: 1px;
+  transition: background .1s, box-shadow .1s;
+}
+.bargrid .cell.on { background: var(--accent); box-shadow: 0 0 8px #7cf; }
+.bargrid .cell.bridge { background: #22223d; }
+.bargrid .cell.bridge.on { background: var(--accent2); box-shadow: 0 0 8px #f6a; }
+
+/* 按钮 */
+.controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.controls button {
+  font-family: inherit; font-size: 13px; letter-spacing: 2px;
+  padding: 11px 22px; border-radius: 4px; cursor: pointer;
+  background: #14142a; color: var(--accent);
+  border: 1.5px solid var(--accent);
+  transition: all .15s;
+  white-space: nowrap;
+}
+.controls button:hover { background: var(--accent); color: #08080f; }
+.controls button:active { transform: translateY(1px); }
+.controls button.on {
+  background: var(--accent2); border-color: var(--accent2);
+  color: #08080f; box-shadow: 0 0 14px #f6a6;
+}
+
+/* 音量条 */
+.volume-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--dim);
+  letter-spacing: 1px;
+}
+.vol-label { min-width: 36px; text-align: right; }
+.vol-val {
+  width: 26px;
+  text-align: left;
+  color: var(--accent);
+  font-size: 11px;
+}
+.volume-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 150px;
+  height: 4px;
+  background: #22223d;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.volume-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 8px #7cf;
+  cursor: pointer;
+}
+.volume-row input[type="range"]::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  background: var(--accent);
+  border: none;
+  border-radius: 2px;
+  box-shadow: 0 0 8px #7cf;
+  cursor: pointer;
+}
+
+@media (max-width: 520px) {
+  .pixel { height: 104px; }
+  .volume-row input[type="range"] { width: 120px; }
+}

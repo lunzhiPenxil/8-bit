@@ -1,0 +1,83 @@
+/* 8-Bit Chiptune — 国际化（中 / 英）
+ * 静态文案用 body.lang-zh / body.lang-en + .zh/.en 元素显隐；
+ * 动态文案通过 Chip.t(key) 获取；语言偏好持久化。
+ */
+(function () {
+  'use strict';
+  var Chip = (window.Chip = window.Chip || {});
+
+  Chip.I18N = {
+    zh: {
+      langButton: 'EN',
+      siteTitle: '8-Bit 芯片音乐歌单',
+      play: '▶ 播放',
+      stop: '■ 停止',
+      autoOn: '自动连播：开',
+      autoOff: '自动连播：关',
+      bars: ' 小节',
+      volume: '音量',
+      track: '曲目'
+    },
+    en: {
+      langButton: '中',
+      siteTitle: '8-Bit Chiptune Playlist',
+      play: '▶ Play',
+      stop: '■ Stop',
+      autoOn: 'Auto-Play: On',
+      autoOff: 'Auto-Play: Off',
+      bars: ' bars',
+      volume: 'VOL',
+      track: 'TRACK'
+    }
+  };
+
+  Chip.getLang = function () {
+    var saved = Chip.Storage ? Chip.Storage.get(Chip.Storage.KEYS.lang, null) : null;
+    return saved === 'en' ? 'en' : 'zh';
+  };
+
+  Chip.setLang = function (lang) {
+    if (lang !== 'zh' && lang !== 'en') return;
+    if (Chip.Storage) Chip.Storage.set(Chip.Storage.KEYS.lang, lang);
+    Chip.applyLang(lang);
+  };
+
+  Chip.t = function (key, lang) {
+    var l = lang || Chip.getLang();
+    var table = Chip.I18N[l] || Chip.I18N.zh;
+    return table[key] != null ? table[key] : key;
+  };
+
+  /* 调性展示文案：{ root, mode } → "A 小调" / "A Minor" */
+  Chip.keyLabel = function (key, lang) {
+    var l = lang || Chip.getLang();
+    if (!key) return '';
+    var label = Chip.SCALE_LABELS[key.mode];
+    if (label) return key.root + ' ' + label[l];
+    return key.root + ' ' + key.mode;
+  };
+
+  /* 曲目描述："A 小调 · 140 BPM · 32 小节" */
+  Chip.trackDesc = function (track, lang) {
+    var l = lang || Chip.getLang();
+    return Chip.keyLabel(track.key, l) + ' · ' + track.bpm + ' BPM · ' +
+      track.melody.length + Chip.I18N[l].bars;
+  };
+
+  /* 应用语言到当前页面：body class、html lang、按钮、页面标题 */
+  Chip.applyLang = function (lang) {
+    var l = lang || Chip.getLang();
+    var body = document.body;
+    if (!body) return;
+    body.classList.remove('lang-zh', 'lang-en');
+    body.classList.add('lang-' + l);
+    document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+
+    var btn = document.getElementById('langBtn');
+    if (btn) btn.textContent = Chip.t('langButton', l);
+
+    var tzh = body.getAttribute('data-title-zh');
+    var ten = body.getAttribute('data-title-en');
+    if (tzh || ten) document.title = l === 'zh' ? (tzh || ten) : (ten || tzh);
+  };
+})();

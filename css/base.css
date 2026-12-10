@@ -1,0 +1,68 @@
+/* 8-Bit Chiptune — 基础样式
+ * 主题变量、重置、页面骨架、页头、语言切换按钮。
+ */
+:root {
+  --bg: #08080f;
+  --panel: #11111f;
+  --panel2: #0d0d1a;
+  --border: #22223d;
+  --accent: #7cf;
+  --accent2: #f6a;
+  --text: #e8e8f0;
+  --dim: #667;
+}
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(circle at 50% 30%, #141428 0%, #08080f 65%);
+  color: var(--text);
+  font-family: "Courier New", "Consolas", monospace;
+  padding: 36px 16px 44px;
+  overflow-x: hidden;
+}
+.app { width: 100%; max-width: 1020px; margin: auto; }
+
+/* ---------- 语言显隐 ---------- */
+body.lang-zh .en, body.lang-en .zh { display: none !important; }
+
+/* ---------- 头部 ---------- */
+header {
+  position: relative;
+  text-align: center;
+  margin-bottom: 30px;
+  padding-top: 4px;
+}
+h1 {
+  font-size: clamp(15px, 2.4vw, 20px);
+  letter-spacing: clamp(3px, 0.8vw, 6px);
+  margin: 0 0 8px;
+  color: var(--accent);
+  text-shadow: 0 0 16px #7cf8;
+  font-weight: 700;
+  line-height: 1.4;
+}
+h1 .hl { color: var(--accent2); text-shadow: 0 0 16px #f6a8; }
+.sub { font-size: 11px; color: var(--dim); letter-spacing: 1.5px; }
+
+.lang-btn {
+  position: absolute; right: 0; top: 0;
+  font-family: inherit; font-size: 12px;
+  letter-spacing: 1px;
+  padding: 6px 12px;
+  background: #14142a;
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.lang-btn:hover { background: var(--accent); color: #08080f; }
+
+@media (max-width: 520px) {
+  .lang-btn { position: static; display: inline-block; margin-bottom: 12px; }
+  header { padding-top: 0; }
+}
