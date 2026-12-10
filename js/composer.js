@@ -644,6 +644,16 @@
       updateBarCount();
     });
 
+    /* 试试手气：音符与全部曲风参数一起随机 */
+    $('btnLucky').addEventListener('click', function () {
+      pushUndo();
+      Chip.Generate.fillAll(state);
+      grid.render();
+      updateBarCount();
+      syncPanel();
+      if (engine.isPlaying()) restartPlayback();
+    });
+
     btnClear.addEventListener('click', function () {
       if (!window.confirm(Chip.t('clearConfirm'))) return;
       pushUndo();
