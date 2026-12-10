@@ -49,6 +49,17 @@ npm run build:all     # 两者都生成
 >
 > file:// 下 localStorage 行为因浏览器而异，完整功能建议通过 http(s) 访问。
 
+## 持续集成
+
+推送 `main`、发起 PR 或手动触发时，GitHub Actions（`.github/workflows/build.yml`）会自动：
+
+1. `npm ci`
+2. `npm run build` → 多文件产物
+3. `npm run build:single` → 单文件产物
+4. 把 `dist` 与 `dist-single` 上传为 Actions Artifacts
+
+在仓库 **Actions → 最近一次运行 → Artifacts** 下载 `dist-multi` / `dist-single`，解压后上传到服务器即可。
+
 ## 目录结构
 
 ```

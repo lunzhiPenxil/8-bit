@@ -1,0 +1,53 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build multi-file
+        run: npm run build
+
+      - name: Build single-file
+        run: npm run build:single
+
+      - name: Show build output
+        run: |
+          echo "== dist =="
+          ls -lh dist
+          echo "== dist-single =="
+          ls -lh dist-single
+
+      - name: Upload multi-file artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-multi
+          path: dist
+          retention-days: 14
+
+      - name: Upload single-file artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-single
+          path: dist-single
+          retention-days: 14
