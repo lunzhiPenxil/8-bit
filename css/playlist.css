@@ -364,3 +364,49 @@
   .banner-inner { padding: 18px 18px 20px; }
   .series-desc { min-height: 0; }
 }
+
+/* ---------- 桌面端一屏布局：系列页不产生页面滚动 ---------- */
+@media (min-width: 781px) {
+  body.page-series {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 20px;
+  }
+  body.page-series .app {
+    height: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  body.page-series .site-nav { flex-shrink: 0; }
+  body.page-series main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  body.page-series .series-banner { flex-shrink: 0; }
+  body.page-series .layout {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  body.page-series .left {
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #2b2b4a transparent;
+  }
+  body.page-series .left::-webkit-scrollbar { width: 8px; }
+  body.page-series .left::-webkit-scrollbar-track { background: transparent; }
+  body.page-series .left::-webkit-scrollbar-thumb {
+    background: #2b2b4a;
+    border-radius: 4px;
+  }
+  body.page-series .left::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  body.page-series .right { min-height: 0; }
+  body.page-series .site-footer { display: none; }
+}
