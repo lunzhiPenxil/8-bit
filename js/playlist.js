@@ -155,6 +155,16 @@
     }
   }
 
+  function startJourneyFrom(track) {
+    try {
+      sessionStorage.setItem('chip8.journeySeed', JSON.stringify({
+        name: track.name,
+        track: track
+      }));
+    } catch (e) {}
+    window.location.href = 'journey.html';
+  }
+
   function renderPlaylist() {
     var lang = Chip.getLang();
     playlistEl.innerHTML = '';
@@ -165,7 +175,9 @@
         '<div class="idx">' + String(i + 1).padStart(2, '0') + '</div>' +
         '<div><div class="name">' + trackName(t, i) + '</div>' +
         '<div class="desc">' + Chip.trackDesc(t, lang) + '</div></div>' +
-        '<div class="eq"><span></span><span></span><span></span><span></span></div>';
+        '<div class="eq"><span></span><span></span><span></span><span></span></div>' +
+        '<button class="journey-btn" title="从此曲出发随机旅程 / Random journey from this track" ' +
+          'aria-label="从此曲出发随机旅程 / Random journey from this track">◈</button>';
       item.addEventListener('click', function () {
         if (engine.isPlaying()) {
           playTrack(i);
@@ -174,6 +186,10 @@
           updateActive();
           updatePlayerInfo();
         }
+      });
+      item.querySelector('.journey-btn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        startJourneyFrom(t);
       });
       playlistEl.appendChild(item);
     });

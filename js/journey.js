@@ -42,7 +42,7 @@
   var VIZ_BARS = 24;
   var MIN_H = 8;
 
-  var journey = { step: 0, templateIndex: 0, cfg: null, track: null };
+  var journey = { step: 0, templateIndex: 0, cfg: null, track: null, seed: null, seedName: null };
   var playing = false;
   var vizBars = [];
   var cells = [];
@@ -75,6 +75,47 @@
   }
 
   /* 保守演化：多数参数沿用上一首，只在模板范围内小幅抖动 */
+  /* 从某首曲目出发：选最接近的模板，并以该曲参数作为漂移起点 */
+  function nearestTemplate(bpm) {
+    var best = 0;
+    var bd = Infinity;
+    for (var i = 0; i < TEMPLATES.length; i++) {
+      var mid = (TEMPLATES[i].bpm[0] + TEMPLATES[i].bpm[1]) / 2;
+      var d = Math.abs(mid - bpm);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+
+  function initCfgFromSeed(track) {
+    journey.templateIndex = nearestTemplate(track.bpm || 120);
+    journey.cfg = {
+      bpm: track.bpm || 120,
+      root: (track.key && track.key.root) || 'C',
+      mode: (track.key && track.key.mode) || 'minor',
+      leadWave: track.leadWave || 'square',
+      bassWave: track.bassWave || 'triangle',
+      swing: track.swing || 0,
+      cutoff: track.cutoff == null ? 1 : track.cutoff,
+      echo: track.echo || 0,
+      reverb: track.reverb || 0,
+      noteLen: track.noteLen == null ? 0.92 : track.noteLen
+    };
+  }
+
+  function loadSeed() {
+    try {
+      var raw = sessionStorage.getItem('chip8.journeySeed');
+      if (!raw) return;
+      sessionStorage.removeItem('chip8.journeySeed');
+      var data = JSON.parse(raw);
+      if (!data || !data.track || !Array.isArray(data.track.melody) || !data.track.melody.length) return;
+      journey.seed = data.track;
+      journey.seedName = data.name || data.track.name || null;
+      initCfgFromSeed(data.track);
+    } catch (e) {}
+  }
+
   function nextConfig() {
     var prev = journey.cfg;
     if (!prev) {
@@ -163,7 +204,11 @@
       return;
     }
     var t = TEMPLATES[journey.templateIndex];
-    styleEl.textContent = t.name[lang];
+    if (journey.seedName && journey.step <= 1) {
+      styleEl.textContent = journey.seedName[lang] || journey.seedName.zh || t.name[lang];
+    } else {
+      styleEl.textContent = t.name[lang];
+    }
     metaEl.textContent = Chip.keyLabel(journey.cfg, lang) + ' · ' + journey.cfg.bpm + ' BPM';
   }
 
@@ -255,7 +300,13 @@
 
   function playNext(switchAt) {
     journey.step++;
-    var track = buildTrack();
+    var track;
+    if (journey.step === 1 && journey.seed) {
+      track = JSON.parse(JSON.stringify(journey.seed));
+      track.series = 'journey';
+    } else {
+      track = buildTrack();
+    }
     journey.track = track;
     playing = true;
     engine.play(track, {
@@ -297,6 +348,7 @@
   /* ---------- 初始化 ---------- */
   function init() {
     Chip.UI.initPage();
+    loadSeed();
     buildViz();
     measureViz();
     buildCells(BARS);
