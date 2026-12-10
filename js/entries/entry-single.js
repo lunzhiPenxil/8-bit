@@ -98,6 +98,12 @@ window.qrcode = qrcode;
       var h = m[3].slice(1);
       if (h.charAt(0) === 's') query = h;
     }
+    if (page === 'home' && !query) {
+      var clean = location.href.split('#')[0];
+      if (location.href !== clean) location.href = clean;
+      else location.reload();
+      return;
+    }
     var routeTarget = '#/' + page + (query ? '?' + query : '');
     if (location.hash === routeTarget) location.reload();
     else location.hash = routeTarget;

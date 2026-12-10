@@ -13,6 +13,10 @@
       qs = '?' + usp.toString();
     }
     if (Chip.ROUTER) {
+      if (page === 'home' && !qs) {
+        location.href = location.href.split('#')[0];
+        return;
+      }
       var target = '#/' + page + qs;
       if (location.hash === target) location.reload();
       else location.hash = target;
