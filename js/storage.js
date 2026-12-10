@@ -77,4 +77,64 @@
     getJSON: getJSON,
     setJSON: setJSON
   };
+
+  /* ---------- 我的作品（localStorage） ---------- */
+  function worksList() {
+    var list = getJSON(KEYS.userTracks, []);
+    if (!Array.isArray(list)) return [];
+    return list.filter(function (w) {
+      return w && w.track && w.track.melody && w.track.melody.length;
+    }).sort(function (a, b) {
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }
+
+  function worksGet(id) {
+    var list = worksList();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function worksSave(track) {
+    var list = worksList();
+    var id = typeof track.id === 'string' && /^work-/.test(track.id)
+      ? track.id
+      : 'work-' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+    var copy = JSON.parse(JSON.stringify(track));
+    copy.id = id;
+    copy.series = 'custom';
+
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) { idx = i; break; }
+    }
+    var now = Date.now();
+    var work;
+    if (idx >= 0) {
+      work = list[idx];
+      work.name = copy.name;
+      work.track = copy;
+      work.updatedAt = now;
+    } else {
+      work = { id: id, name: copy.name, createdAt: now, updatedAt: now, track: copy };
+      list.push(work);
+    }
+    setJSON(KEYS.userTracks, list);
+    return work;
+  }
+
+  function worksRemove(id) {
+    var list = worksList().filter(function (w) { return w.id !== id; });
+    setJSON(KEYS.userTracks, list);
+    return list;
+  }
+
+  Chip.Works = {
+    list: worksList,
+    get: worksGet,
+    save: worksSave,
+    remove: worksRemove
+  };
 })();

@@ -1,5 +1,6 @@
 /* 8-Bit Chiptune — 谱曲器页面逻辑
- * 状态管理、维度面板、试听与播放头、撤销/重做、小节管理、随机生成。
+ * 状态管理、维度面板、试听与播放头、撤销/重做、小节管理、随机生成、
+ * 作品保存、草稿、分享与导出。
  */
 (function () {
   'use strict';
@@ -16,6 +17,9 @@
   var editSnapshot = null;
   var rafId = null;
   var syncers = [];
+  var dirty = true;
+  var toastTimer = null;
+  var shareUrlValue = '';
 
   function $(id) { return document.getElementById(id); }
 
@@ -26,6 +30,18 @@
   var btnClear = $('btnClear');
   var barCountEl = $('barCount');
   var viewToggle = $('viewToggle');
+  var workNameInput = $('workName');
+  var modal = $('modal');
+  var modalTitle = $('modalTitle');
+  var sharePane = $('sharePane');
+  var worksPane = $('worksPane');
+  var shareUrlInput = $('shareUrl');
+  var shareNote = $('shareNote');
+  var qrCanvas = $('qrCanvas');
+  var shareStatus = $('shareStatus');
+  var worksListEl = $('worksList');
+  var toastEl = $('toast');
+  var importFile = $('importFile');
 
   /* ---------- 初始数据 ---------- */
   function emptyBars(bars, steps) {
@@ -74,6 +90,18 @@
     };
   }
 
+  /* ---------- 提示 ---------- */
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2600);
+  }
+
+  function markDirty() { dirty = true; }
+
   /* ---------- 撤销 / 重做 ---------- */
   function snapshot() {
     return JSON.stringify({
@@ -102,6 +130,7 @@
     undoStack.push(snapshot());
     if (undoStack.length > 60) undoStack.shift();
     redoStack = [];
+    markDirty();
     updateUndoBtns();
   }
 
@@ -119,12 +148,14 @@
       redoStack = [];
       updateUndoBtns();
     }
+    markDirty();
   }
 
   function undo() {
     if (!undoStack.length) return;
     redoStack.push(snapshot());
     applySnapshot(undoStack.pop());
+    markDirty();
     updateUndoBtns();
   }
 
@@ -132,6 +163,7 @@
     if (!redoStack.length) return;
     undoStack.push(snapshot());
     applySnapshot(redoStack.pop());
+    markDirty();
     updateUndoBtns();
   }
 
@@ -178,6 +210,7 @@
       var v = parseFloat(input.value);
       set(v);
       out.textContent = format(v);
+      markDirty();
     });
     syncers.push(function () {
       input.value = get();
@@ -245,14 +278,17 @@
 
     $('inOctave').addEventListener('change', function () {
       state.octave = parseInt(this.value, 10);
+      markDirty();
     });
 
     $('inLeadWave').addEventListener('change', function () {
       state.leadWave = this.value;
+      markDirty();
     });
 
     $('inBassWave').addEventListener('change', function () {
       state.bassWave = this.value;
+      markDirty();
     });
 
     $('inBpm').addEventListener('change', restartPlayback);
@@ -384,6 +420,213 @@
     updateBarCount();
   }
 
+  /* ---------- 作品与分享 ---------- */
+  function applyTrack(track) {
+    var res = Chip.Codec.validate(track);
+    if (!res.ok) {
+      toast(Chip.t('importFail'));
+      return false;
+    }
+    var t = res.track;
+    for (var k in t) {
+      if (Object.prototype.hasOwnProperty.call(t, k)) state[k] = t[k];
+    }
+    workNameInput.value = t.name[Chip.getLang()] || t.name.zh || '';
+    grid.render();
+    syncPanel();
+    updateBarCount();
+    markDirty();
+    return true;
+  }
+
+  function saveWork() {
+    var name = workNameInput.value.trim();
+    if (!name) name = Chip.getLang() === 'zh' ? '未命名作品' : 'Untitled';
+    state.name = { zh: name, en: name };
+    var work = Chip.Works.save(state);
+    state.id = work.id;
+    workNameInput.value = name;
+    markDirty();
+    toast(Chip.t('savedToast'));
+  }
+
+  function openModal(titleKey, pane) {
+    modalTitle.textContent = Chip.t(titleKey);
+    sharePane.hidden = pane !== 'share';
+    worksPane.hidden = pane !== 'works';
+    modal.hidden = false;
+    if (pane === 'share') refreshShare();
+    if (pane === 'works') renderWorks();
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+  }
+
+  function refreshShare() {
+    var url = Chip.Share.buildUrl(state);
+    shareUrlValue = url || '';
+    shareUrlInput.value = url || '';
+    shareStatus.textContent = '';
+    if (!url) {
+      shareNote.textContent = Chip.t('importFail');
+      return;
+    }
+    shareNote.textContent = url.length + ' chars' +
+      (url.length > 1800 ? ' · ' + Chip.t('longUrl') : '');
+    try {
+      Chip.Share.renderQr(qrCanvas, url);
+    } catch (e) {
+      shareNote.textContent = Chip.t('importFail');
+    }
+  }
+
+  function renderWorks() {
+    var lang = Chip.getLang();
+    var list = Chip.Works.list();
+    worksListEl.innerHTML = '';
+    if (!list.length) {
+      var empty = document.createElement('div');
+      empty.className = 'works-empty';
+      empty.textContent = Chip.t('worksEmpty');
+      worksListEl.appendChild(empty);
+      return;
+    }
+    list.forEach(function (w) {
+      var t = w.track;
+      var date = new Date(w.updatedAt || w.createdAt || Date.now());
+      var item = document.createElement('div');
+      item.className = 'work-item';
+      item.innerHTML =
+        '<div class="wi-info">' +
+          '<div class="wi-name">' + ((w.name && (w.name[lang] || w.name.zh)) || '—') + '</div>' +
+          '<div class="wi-meta">' + t.bpm + ' BPM · ' + t.melody.length + Chip.t('bars') +
+            ' · ' + date.toLocaleDateString() + '</div>' +
+        '</div>' +
+        '<button class="icon-btn wi-load">' + Chip.t('load') + '</button>' +
+        '<button class="icon-btn wi-remove">' + Chip.t('remove') + '</button>';
+      item.querySelector('.wi-load').addEventListener('click', function () {
+        if (applyTrack(w.track)) {
+          state.id = w.id;
+          workNameInput.value = (w.name && (w.name[lang] || w.name.zh)) || '';
+          closeModal();
+          toast(Chip.t('importOk'));
+        }
+      });
+      item.querySelector('.wi-remove').addEventListener('click', function () {
+        if (!window.confirm(Chip.t('deleteConfirm'))) return;
+        Chip.Works.remove(w.id);
+        if (state.id === w.id) state.id = 'draft';
+        renderWorks();
+      });
+      worksListEl.appendChild(item);
+    });
+  }
+
+  function bindShareUI() {
+    $('btnSave').addEventListener('click', saveWork);
+    $('btnShare').addEventListener('click', function () { openModal('shareTitle', 'share'); });
+    $('btnMyWorks').addEventListener('click', function () { openModal('worksTitle', 'works'); });
+    $('modalClose').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closeModal();
+    });
+
+    $('btnCopyUrl').addEventListener('click', function () {
+      if (!shareUrlValue) return;
+      Chip.Share.copyText(shareUrlValue, function (ok) {
+        toast(ok ? Chip.t('copied') : Chip.t('importFail'));
+      });
+    });
+
+    $('btnDownloadQr').addEventListener('click', function () {
+      if (!shareUrlValue) return;
+      var img = Chip.Share.shareImage(shareUrlValue, workNameInput.value || 'Untitled');
+      img.toBlob(function (blob) {
+        if (blob) Chip.Share.downloadBlob(blob, Chip.Share.fileName(state) + '-qr.png');
+      }, 'image/png');
+    });
+
+    $('btnExportJson').addEventListener('click', function () {
+      Chip.Share.exportJson(state);
+    });
+
+    $('btnImportJson').addEventListener('click', function () {
+      importFile.click();
+    });
+
+    importFile.addEventListener('change', function () {
+      var f = importFile.files && importFile.files[0];
+      if (!f) return;
+      Chip.Share.importFile(f, function (res) {
+        if (res.ok) {
+          applyTrack(res.track);
+          state.id = 'draft';
+          toast(Chip.t('importOk'));
+          closeModal();
+        } else {
+          toast(Chip.t('importFail'));
+        }
+        importFile.value = '';
+      });
+    });
+
+    $('btnExportWav').addEventListener('click', function () {
+      var btn = this;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      shareStatus.textContent = Chip.t('rendering');
+      Chip.Share.exportWav(state, function (status) {
+        if (status === 'done') {
+          shareStatus.textContent = Chip.t('wavDone');
+          toast(Chip.t('wavDone'));
+        } else if (status === 'error') {
+          shareStatus.textContent = Chip.t('wavError');
+        }
+      }).then(function () {
+        btn.disabled = false;
+      }, function () {
+        btn.disabled = false;
+        shareStatus.textContent = Chip.t('wavError');
+      });
+    });
+
+    workNameInput.addEventListener('input', function () {
+      var v = workNameInput.value;
+      state.name = { zh: v, en: v };
+      markDirty();
+    });
+  }
+
+  /* ---------- 草稿 ---------- */
+  function saveDraft() {
+    try {
+      Chip.Storage.setJSON(Chip.Storage.KEYS.draft, state);
+    } catch (e) {}
+  }
+
+  function loadInitial() {
+    var hash = location.hash || '';
+    var m = /^#s=([A-Za-z0-9_-]+)$/.exec(hash);
+    if (m) {
+      try {
+        var shared = Chip.Codec.decode(m[1]);
+        if (applyTrack(shared)) {
+          toast(Chip.t('shareLoaded'));
+          return;
+        }
+      } catch (e) {}
+    }
+    var draft = Chip.Storage.getJSON(Chip.Storage.KEYS.draft, null);
+    if (draft) {
+      var res = Chip.Codec.validate(draft);
+      if (res.ok) {
+        applyTrack(res.track);
+        if (draft.id && /^work-/.test(draft.id)) state.id = draft.id;
+      }
+    }
+  }
+
   /* ---------- 事件绑定 ---------- */
   function bindToolbar() {
     btnPlay.addEventListener('click', function () {
@@ -407,6 +650,7 @@
       state.melody = emptyBars(state.melody.length, 8);
       state.bass = emptyBars(state.bass.length, 4);
       state.drums = emptyDrums(state.melody.length);
+      state.id = 'draft';
       grid.render();
     });
 
@@ -446,6 +690,10 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (!modal.hidden) {
+      if (e.key === 'Escape') closeModal();
+      return;
+    }
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     var mod = e.ctrlKey || e.metaKey;
@@ -474,4 +722,18 @@
   });
   syncPanel();
   updateUndoBtns();
+  bindShareUI();
+  workNameInput.value = state.name[Chip.getLang()] || state.name.zh || '';
+  loadInitial();
+  workNameInput.value = state.name[Chip.getLang()] || state.name.zh || '';
+
+  setInterval(function () {
+    if (!dirty) return;
+    dirty = false;
+    saveDraft();
+  }, 2000);
+
+  window.addEventListener('beforeunload', function () {
+    if (dirty) saveDraft();
+  });
 })();

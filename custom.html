@@ -34,16 +34,30 @@
           <span class="en">Write melody, bass and drums — shape your own sound</span>
         </div>
       </div>
-      <div class="composer-actions">
-        <button class="btn primary" id="btnPlay">▶ 试听</button>
-        <button class="icon-btn" id="btnUndo" title="撤销 / Undo">↶</button>
-        <button class="icon-btn" id="btnRedo" title="重做 / Redo">↷</button>
-        <button class="icon-btn" id="btnRandom">
-          <span class="zh">✦ 随机灵感</span><span class="en">✦ INSPIRE</span>
-        </button>
-        <button class="icon-btn" id="btnClear">
-          <span class="zh">清空</span><span class="en">CLEAR</span>
-        </button>
+      <div class="composer-tools">
+        <div class="tool-row">
+          <input class="work-name" id="workName" maxlength="40" placeholder="作品名 / Title">
+          <button class="btn" id="btnSave">
+            <span class="zh">保存</span><span class="en">SAVE</span>
+          </button>
+          <button class="btn" id="btnShare">
+            <span class="zh">分享 / 导出</span><span class="en">SHARE</span>
+          </button>
+          <button class="icon-btn" id="btnMyWorks">
+            <span class="zh">我的作品</span><span class="en">MY TRACKS</span>
+          </button>
+        </div>
+        <div class="tool-row">
+          <button class="btn primary" id="btnPlay">▶ 试听</button>
+          <button class="icon-btn" id="btnUndo" title="撤销 / Undo">↶</button>
+          <button class="icon-btn" id="btnRedo" title="重做 / Redo">↷</button>
+          <button class="icon-btn" id="btnRandom">
+            <span class="zh">✦ 随机灵感</span><span class="en">✦ INSPIRE</span>
+          </button>
+          <button class="icon-btn" id="btnClear">
+            <span class="zh">清空</span><span class="en">CLEAR</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -190,6 +204,51 @@
 
 </div>
 
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modalTitle">—</h2>
+      <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="sharePane" hidden>
+        <div class="share-block">
+          <div class="share-label"><span class="zh">分享链接</span><span class="en">SHARE LINK</span></div>
+          <div class="share-row">
+            <input type="text" id="shareUrl" readonly>
+            <button class="icon-btn" id="btnCopyUrl">
+              <span class="zh">复制</span><span class="en">COPY</span>
+            </button>
+          </div>
+          <div class="share-note" id="shareNote"></div>
+        </div>
+        <div class="share-qr">
+          <canvas id="qrCanvas"></canvas>
+          <div class="qr-hint"><span class="zh">扫码打开并试听</span><span class="en">SCAN TO OPEN &amp; LISTEN</span></div>
+        </div>
+        <div class="share-actions">
+          <button class="icon-btn" id="btnDownloadQr">
+            <span class="zh">下载二维码</span><span class="en">DOWNLOAD QR</span>
+          </button>
+          <button class="icon-btn" id="btnExportJson">JSON</button>
+          <button class="icon-btn" id="btnImportJson">
+            <span class="zh">导入 JSON</span><span class="en">IMPORT JSON</span>
+          </button>
+          <button class="icon-btn" id="btnExportWav">
+            <span class="zh">导出 WAV</span><span class="en">EXPORT WAV</span>
+          </button>
+        </div>
+        <div class="share-status" id="shareStatus"></div>
+      </div>
+      <div id="worksPane" hidden>
+        <div class="works-list" id="worksList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
 <script src="js/config.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/i18n.js"></script>
@@ -197,6 +256,10 @@
 <script src="js/engine.js"></script>
 <script src="js/grid.js"></script>
 <script src="js/generate.js"></script>
+<script src="js/codec.js"></script>
+<script src="js/wav.js"></script>
+<script src="vendor/qrcodegen.js"></script>
+<script src="js/share.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/composer.js"></script>
 </body>
