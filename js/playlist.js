@@ -34,7 +34,7 @@
   var volVal = document.getElementById('volVal');
 
   var currentTrack = 0;
-  var autoNext = false;
+  var autoNext = Chip.Storage.get(Chip.Storage.KEYS.autoNext, '0') === '1';
   var rafId = null;
   var bars = [];
   var cells = [];
@@ -211,6 +211,16 @@
     playTrack((currentTrack + 1) % tracks.length);
   }
 
+  /* 键盘切换曲目：播放中直接切歌，停止时仅选中 */
+  function selectTrack(index) {
+    currentTrack = index;
+    if (engine.isPlaying()) playTrack(index);
+    else {
+      updateActive();
+      updatePlayerInfo();
+    }
+  }
+
   function stopAll() {
     engine.stop();
     if (rafId) {
@@ -266,6 +276,7 @@
     btnAuto.addEventListener('click', function () {
       autoNext = !autoNext;
       engine.setAutoNext(autoNext);
+      Chip.Storage.set(Chip.Storage.KEYS.autoNext, autoNext ? '1' : '0');
       updatePlayerInfo();
     });
 
@@ -273,6 +284,24 @@
       var v = volSlider.value / 100;
       engine.setVolume(v);
       volVal.textContent = Math.round(v * 100);
+      Chip.Storage.set(Chip.Storage.KEYS.volume, v);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        btnPlay.click();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        selectTrack((currentTrack + 1) % tracks.length);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        selectTrack((currentTrack - 1 + tracks.length) % tracks.length);
+      } else if (e.key === 'Escape') {
+        stopAll();
+      }
     });
   }
 
@@ -300,9 +329,10 @@
     renderBanner();
     buildBars();
     measureViz();
-    engine.setVolume(0.6);
-    volSlider.value = 60;
-    volVal.textContent = '60';
+    var savedVol = Chip.Storage.getNumber(Chip.Storage.KEYS.volume, 0.6);
+    engine.setVolume(savedVol);
+    volSlider.value = Math.round(savedVol * 100);
+    volVal.textContent = Math.round(savedVol * 100);
     renderPlaylist();
     updatePlayerInfo();
     bindEvents();

@@ -14,17 +14,31 @@
 * { box-sizing: border-box; }
 
 html, body { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   background: radial-gradient(circle at 50% 30%, #141428 0%, #08080f 65%);
   color: var(--text);
-  font-family: "Courier New", "Consolas", monospace;
-  padding: 28px 16px 40px;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+  padding: 28px max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 .app { width: 100%; max-width: 1020px; margin: auto; }
+
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
 
 /* ---------- 语言显隐 ---------- */
 body.lang-zh .en, body.lang-en .zh { display: none !important; }

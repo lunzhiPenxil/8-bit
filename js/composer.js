@@ -696,6 +696,12 @@
     }
     var tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (engine.isPlaying()) stopPlayback();
+      else startPlayback();
+      return;
+    }
     var mod = e.ctrlKey || e.metaKey;
     if (!mod) return;
     var key = (e.key || '').toLowerCase();

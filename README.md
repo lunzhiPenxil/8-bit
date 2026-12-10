@@ -1,87 +1,138 @@
-# 8-Bit 芯片音乐歌单
+# 8-Bit 芯片音乐 / Chiptune
 
-纯前端、零依赖的 8-bit 芯片音乐播放器。10 首原创曲目全部由 Web Audio API 实时合成，不加载任何音频文件。
+纯前端、零依赖的 8-bit 芯片音乐播放器与谱曲器。所有声音由浏览器 **Web Audio API** 实时合成，不加载任何音频文件；曲目、封面与音色全部由代码生成。
 
-## 特性
+## 功能
 
-- **10 首原创曲目**：方波主旋律 + 三角波贝斯 + 合成鼓组（kick / snare / hat / crash）
-- **纯代码生成**：振荡器、噪声缓冲与滤波器实时合成，无任何音频资源
-- **实时可视化**：`AnalyserNode` 频谱驱动 24 根波形条，小节格指示当前播放位置
-- **中 / 英双语**：界面文案、曲名、调性描述随语言切换
-- **自动连播**：当前曲目完整循环一遍后自动切到下一首
-- **单文件部署**：整个应用只有 `index.html`
+- **4 个系列 · 40 首原创曲目**：经典（Classic）、深空（Deep Space）、街机（Arcade）、夜城（Neon City），每系列 10 首
+- **程序生成像素封面**：低分辨率 Canvas + 确定性随机，按系列种子绘制不同构图
+- **播放器**：实时频谱波形、小节格指示、自动连播（当前系列内循环）、音量与连播设置记忆
+- **谱曲器**：
+  - 三轨网格编辑：主旋律（8 步/小节）、贝斯（4 步/小节）、鼓（4 条 16 步轨）
+  - 音阶网格与自由半音卷帘双模式，切换时自动吸附到音阶
+  - 曲风维度：BPM、Swing、根音/音阶、主音八度、主音/贝斯波形、低通亮度、Echo、Reverb、三声部音量、音符长度
+  - 试听播放头高亮、撤销/重做、小节增删/复制、随机灵感生成、鼓模板快捷键
+- **作品**：保存到浏览器本地（localStorage），草稿自动保存与恢复；首页/系列页「我的作品」可直接播放
+- **分享与导出**：URL 分享链接（位压缩编码）、二维码与分享图、JSON 导入导出、WAV 音频导出
+- **中英双语**、**PWA 可安装**、离线可用（http(s) 下）
 
 ## 运行
 
-直接用现代浏览器打开 `index.html` 即可，或启动本地服务：
+直接双击 `index.html` 即可使用（经典 `<script>` 加载，file:// 下可用）。或启动本地静态服务器：
 
 ```bash
 python -m http.server 8000
 # 打开 http://localhost:8000
 ```
 
-> 受浏览器自动播放策略限制，需点击「播放」按钮后音频才会启动（用户手势解锁 `AudioContext`）。
+> 浏览器要求用户手势后才能启动音频，点击「播放/试听」即可。
+>
+> PWA 安装与离线缓存需要 http(s) 环境；file:// 下 localStorage 行为因浏览器而异，完整功能（作品保存、分享）建议通过本地服务器访问。
 
 ## 目录结构
 
 ```
 8-bit/
-└── index.html   # 全部内容：样式、曲目数据、合成器、调度与 UI 逻辑
+├── index.html                 # 首页：系列卡片 + 我的作品
+├── series.html                # 系列页：?s=<seriesId> 或 s=mine
+├── custom.html                # 谱曲器
+├── about.html                 # 关于页
+├── manifest.webmanifest       # PWA 清单
+├── sw.js                      # Service Worker（离线缓存，修改资源后需 bump CACHE_VERSION）
+├── css/
+│   ├── base.css               # 变量、重置、导航、按钮、页脚
+│   ├── playlist.css           # 首页卡片、系列页、播放器
+│   ├── composer.css           # 谱曲器、模态、toast
+│   └── about.css              # 关于页
+├── js/
+│   ├── config.js              # 音高表、音阶、波形、鼓预设、曲风默认值
+│   ├── storage.js             # localStorage 封装 + 我的作品 CRUD
+│   ├── i18n.js                # 双语资源、语言持久化、曲目描述
+│   ├── series.js              # 系列定义
+│   ├── tracks/                # 各系列曲目数据
+│   ├── tracks.js              # 曲目聚合 + 系列筛选
+│   ├── covers.js              # 像素封面生成器
+│   ├── engine.js              # 音频引擎：合成/调度/效果链/离线渲染
+│   ├── grid.js                # 音序网格编辑器
+│   ├── generate.js            # 随机灵感生成
+│   ├── codec.js               # 曲目校验 + URL 位压缩编解码
+│   ├── wav.js                 # WAV（PCM16）编码与峰值归一化
+│   ├── share.js               # 分享链接、二维码、JSON/WAV 导出
+│   ├── ui.js                  # 页面初始化、语言切换
+│   ├── pwa.js                 # Service Worker 注册
+│   ├── home.js                # 首页逻辑
+│   ├── playlist.js            # 系列页逻辑
+│   └── composer.js            # 谱曲器逻辑
+├── vendor/qrcodegen.js        # 二维码生成（qrcode-generator, MIT）
+└── assets/                    # favicon 与 PWA 图标
 ```
 
-## 代码结构（index.html）
+## 曲目数据格式
 
-| 区块 | 说明 |
-| --- | --- |
-| `<style>` | 全部样式。暗色霓虹主题，CSS 变量集中在 `:root`；响应式：≤780px 切换单列布局 |
-| `F` | 音高频率表（`C2`–`E6`），曲目数据中的音名从此表取值 |
-| `TRACKS` | 曲目数据数组，每首含 `name` / `bpm` / `key` / `drum` / `leadVol` / `bassVol` / `noteLen` / `melody` / `bass` |
-| 合成器 | `playNote`（振荡器 + 包络）、`kick` / `snare` / `hat` / `crash`（噪声 + 滤波） |
-| 编排 | `playDrums`（鼓型 `basic` / `half` / `rush`，第 8 小节加花、末小节镲片）、`scheduleBar` 排布一小节 |
-| 调度 | `startTrack` 内 `pump()` 提前 1.2s 预排小节，`setInterval` 每 100ms 轮询；`generation` 计数防止旧曲目的定时回调串台 |
-| 自动连播 | `ROUNDS_BEFORE_SWITCH = 1`：一首完整循环一遍后计时切换 |
-| 可视化 | `AnalyserNode`（fftSize 128，取峰值归一化）驱动波形条；小节格按 `ctx.currentTime` 推算 |
-| 多语言 | `I18N` 常量 + `body.lang-zh` / `body.lang-en` 控制 `.zh` / `.en` 元素显隐 |
-
-## 添加新曲目
-
-在 `TRACKS` 数组末尾追加对象即可，无需改动其他代码：
+内置曲目位于 `js/tracks/tracks-<series>.js`，每首为：
 
 ```js
 {
-  name: { zh: '曲名', en: 'Track Name' },
+  id: 'neon-circuit',
+  series: 'classic',
+  name: { zh: '霓虹电路', en: 'Neon Circuit' },
   bpm: 140,
-  key: { zh: 'A 小调', en: 'A Minor' },
-  drum: 'basic',                  // 'basic' | 'half' | 'rush'
-  leadVol: 0.085, bassVol: 0.22, noteLen: 0.92,
-  melody: [ ['A4','C5','E5','A5','G5','E5','C5','E5'], /* ... */ ],
-  bass:   [ ['A2','A2','E2','E2'], /* ... */ ]
+  key: { root: 'A', mode: 'minor' },   // major/minor/dorian/pentatonic/minorPentatonic
+  drum: 'basic',                        // 内置预设：basic/half/rush/none
+  drums: { kick: [...], snare: [...], hat: [...], crash: [...] }, // 可选，自定义时优先
+  leadVol: 0.085, bassVol: 0.22, drumVol: 1, noteLen: 0.92,
+  octave: 0, swing: 0,                  // 主音移调八度、Swing 比例（0–0.5）
+  leadWave: 'square', bassWave: 'triangle',
+  cutoff: 1, echo: 0, reverb: 0,        // 0–1；默认全开/关闭
+  melody: [ [/* 每小节 8 个八分音符 */] ],
+  bass:   [ [/* 每小节 4 个四分音符 */] ]
 }
 ```
 
-- `melody` 每小节 8 个八分音符；`bass` 每小节 4 个四分音符；音名必须存在于 `F` 表，空字符串表示休止
-- `melody` 与 `bass` 的小节数应对齐（决定曲目长度与小节格数量）
-- 曲目列表、当前曲目信息、自动连播均从 `TRACKS` 自动派生
+- 音名必须存在于 `config.js` 的频率表（`C2`–`E6`，降号写作 `Bb`）；`null` 或空字符串表示休止
+- 自定义鼓：`kick/snare/hat/crash` 各为字符串数组，每小节 16 字符，`x` 为击打
+- 内置预设会自动加花（每 8 小节）与末小节镲片；自定义鼓完全按数据播放
+- 添加曲目：在对应 `tracks-*.js` 追加对象，并确保页面已引用该数据文件
 
-## 浏览器支持
+## 谱曲器
 
-支持 Web Audio API 的现代浏览器（Chrome / Edge / Firefox / Safari）。移动端自动切换单列布局。
+- 三轨切换：主旋律 / 贝斯 / 鼓
+- **音阶网格**：只显示当前调式的音（2 个八度），保证不跑调
+- **自由卷帘**：全部半音（2 个八度）；切换回音阶模式会自动吸附
+- 交互：鼠标点击/拖动绘制、右键删除；触摸设备轻点放置/删除
+- 撤销/重做：`Ctrl+Z` / `Ctrl+Shift+Z`（`Ctrl+Y`）；试听：`Space`
+- 作品保存在 localStorage；「分享 / 导出」内提供链接、二维码、JSON、WAV
+- URL 分享只包含音乐参数与设置（不含曲名），典型 8 小节曲目约 230–400 字符
+
+## 分享数据格式
+
+JSON 导出：
+
+```json
+{ "format": "8bit-chiptune", "version": 1, "track": { /* 同曲目数据 */ } }
+```
+
+导入时会校验格式、音名、数组长度与数值范围，非法数据会提示且不破坏当前编辑内容。
+
+WAV 导出：44.1 kHz / 16-bit / 立体声，离线渲染一整遍循环并补 2.5s 尾音，峰值归一化到 0.95 避免削波。
 
 ## 开发约定
 
-- 当前为单文件应用，修改后在浏览器中刷新即可验证，无需构建步骤
-- 保持零依赖：新增功能优先使用原生 API
-- 新增 UI 文案时同步补充到 `I18N`（或对应的 `.zh` / `.en` 双份结构）以维持双语一致
+- **零依赖、零构建**：只使用原生 API；除二维码外不引入第三方库
+- **经典脚本**：按顺序加载并通过 `window.Chip` 命名空间共享，保证 file:// 可用（不要改用 ES modules）
+- 新增 UI 文案需同时补充中文与英文（`i18n.js` 或 `.zh`/`.en` 双 span）
+- 修改 `css/`、`js/` 或页面资源后，需同步更新 `sw.js` 的 `CACHE_VERSION`，否则已安装的 PWA 会继续使用旧缓存
+- 音频引擎的实时与离线路径共用 `scheduleBar`，新增音色/效果时两条路径都要验证
+
+## 浏览器支持
+
+支持 Web Audio API 的现代浏览器：Chrome / Edge / Firefox / Safari（桌面与移动端）。
+iOS 设备请关闭静音开关，否则网页音频会被系统静音。
 
 ## 许可证
 
 Copyright (C) 2026 8-Bit 项目贡献者
 
-本项目以 [GNU Affero 通用公共许可证 v3.0](LICENSE)（AGPL-3.0-only）发布。你可以自由使用、修改和分发本软件，但须遵守 AGPL-3.0 条款，主要包括：
+本项目以 [GNU Affero 通用公共许可证 v3.0](LICENSE)（AGPL-3.0-only）发布。分发修改版本或以网络服务形式提供时，必须以同一许可证开放完整源代码。详见 [LICENSE](LICENSE)。
 
-- 分发修改后的版本时，必须以同一许可证公开完整源代码
-- **通过网络提供服务时**，必须向使用者提供获取完整源代码的方式
-- 保留版权声明与许可证声明
-
-详见 [LICENSE](LICENSE) 全文。
-
+`vendor/qrcodegen.js` 为 Kazuhiko Arase 的 qrcode-generator，MIT 许可，版权头保留在文件内。
