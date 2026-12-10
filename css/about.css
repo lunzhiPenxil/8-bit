@@ -94,3 +94,32 @@
   line-height: 2;
 }
 .about-sign .name { color: var(--accent2); }
+
+/* ---------- 格言 ---------- */
+.quote-card {
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent2);
+  border-radius: 8px;
+}
+.quote-text {
+  margin: 0 0 14px;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--text);
+  letter-spacing: .5px;
+}
+.quote-text .en[lang="ru"] {
+  color: #d6d6e4;
+}
+.quote-cite {
+  display: block;
+  font-style: normal;
+  font-size: 10.5px;
+  line-height: 1.9;
+  color: var(--dim);
+  letter-spacing: .3px;
+  word-break: break-word;
+}

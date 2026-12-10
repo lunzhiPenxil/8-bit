@@ -1,7 +1,7 @@
 /* 8-Bit Chiptune — Service Worker
  * 预缓存全部静态资源，cache-first；部署新版本时修改 CACHE_VERSION。
  */
-var CACHE_VERSION = 'chip8-v2.0.3';
+var CACHE_VERSION = 'chip8-v2.0.4';
 
 var ASSETS = [
   './',
