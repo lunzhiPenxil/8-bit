@@ -3,7 +3,7 @@
   "short_name": "8-BIT",
   "description": "原创 8-bit 循环播放器与谱曲器 · Code-synthesized chiptune player and composer",
   "lang": "zh-CN",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#08080f",

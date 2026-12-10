@@ -39,7 +39,7 @@
     if (!payload) return null;
     var name = state.name && (state.name.zh || state.name.en);
     if (Chip.ROUTER) {
-      var single = location.href.split('#')[0] + '#/publish?s=' + payload;
+      var single = Chip.baseUrl() + '#/publish?s=' + payload;
       if (name) single += '&n=' + encodeURIComponent(name);
       if (author) single += '&a=' + encodeURIComponent(author);
       return single;

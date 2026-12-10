@@ -5,6 +5,14 @@
   'use strict';
   var Chip = (window.Chip = window.Chip || {});
 
+  Chip.baseUrl = function () {
+    var raw = location.href.split('#')[0];
+    if (location.protocol === 'file:') return raw;
+    var url = raw.split('?')[0].replace(/index.html$/i, '');
+    if (url.charAt(url.length - 1) !== '/') url += '/';
+    return url;
+  };
+
   Chip.go = function (page, params) {
     var qs = '';
     if (params) {
@@ -14,12 +22,10 @@
     }
     if (Chip.ROUTER) {
       if (page === 'home' && !qs) {
-        location.href = location.href.split('#')[0];
+        location.href = Chip.baseUrl();
         return;
       }
-      var target = '#/' + page + qs;
-      if (location.hash === target) location.reload();
-      else location.hash = target;
+      location.href = Chip.baseUrl() + '#/' + page + qs;
     } else {
       var file = page === 'home' ? 'index.html' : page + '.html';
       location.href = file + qs;

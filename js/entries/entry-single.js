@@ -57,6 +57,10 @@ window.qrcode = qrcode;
     return { page: page, params: new URLSearchParams(query) };
   }
 
+  if (location.protocol !== 'file:' && /index.html$/i.test(location.pathname)) {
+    history.replaceState(null, '', Chip.baseUrl() + (location.hash || ''));
+  }
+
   var route = parseRoute();
   Chip.route = route;
 
@@ -99,14 +103,10 @@ window.qrcode = qrcode;
       if (h.charAt(0) === 's') query = h;
     }
     if (page === 'home' && !query) {
-      var clean = location.href.split('#')[0];
-      if (location.href !== clean) location.href = clean;
-      else location.reload();
+      location.href = Chip.baseUrl();
       return;
     }
-    var routeTarget = '#/' + page + (query ? '?' + query : '');
-    if (location.hash === routeTarget) location.reload();
-    else location.hash = routeTarget;
+    location.href = Chip.baseUrl() + '#/' + page + (query ? '?' + query : '');
   });
 
   window.addEventListener('hashchange', function () {

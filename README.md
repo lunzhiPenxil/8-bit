@@ -41,6 +41,8 @@ npm run build:all     # 两者都生成
 - `dist/index.html`：多文件成品，用于线上部署——**一个入口 HTML** + `assets/` 内分块 JS/CSS（hash 命名），以及 manifest、构建时自动生成的 `sw.js`；页面同样通过 hash 路由（`#/series?s=classic`、`#/custom`、`#/publish?...`），PWA 需要 http(s)
 - `dist-single/index.html`：**真正的单文件成品**——一个 HTML 内含全部 6 个页面（hash 路由切换），JS/CSS/图标全部内联，可直接 `file://` 双击或单独分发；不含 PWA / Service Worker
 
+> 线上访问使用目录地址 `https://…/`（打开 `/index.html` 会被自动清理），页面通过 `#/...` 路由；部署在子目录（如 `/8bit/`）同样适用。
+
 > 两种产物都不再生成 `series.html`、`custom.html` 等独立页面，线上地址形如 `/#/series?s=classic`。
 
 > 浏览器要求用户手势后才能启动音频，点击「播放/试听」即可。
