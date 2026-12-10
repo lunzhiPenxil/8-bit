@@ -38,8 +38,10 @@ npm run build:single  # 单文件：dist-single/
 npm run build:all     # 两者都生成
 ```
 
-- `dist/`：多文件成品，用于线上部署；包含分块 JS/CSS、manifest 与**构建时自动生成的 sw.js**（预缓存清单来自实际产物），PWA 需要 http(s)
-- `dist-single/index.html`：**真正的单文件成品**——一个 HTML 内含全部 6 个页面（hash 路由切换：`#/series?s=classic`、`#/custom`、`#/publish?...` 等），JS/CSS/图标全部内联，可直接 `file://` 双击或单独分发；不含 PWA / Service Worker
+- `dist/index.html`：多文件成品，用于线上部署——**一个入口 HTML** + `assets/` 内分块 JS/CSS（hash 命名），以及 manifest、构建时自动生成的 `sw.js`；页面同样通过 hash 路由（`#/series?s=classic`、`#/custom`、`#/publish?...`），PWA 需要 http(s)
+- `dist-single/index.html`：**真正的单文件成品**——一个 HTML 内含全部 6 个页面（hash 路由切换），JS/CSS/图标全部内联，可直接 `file://` 双击或单独分发；不含 PWA / Service Worker
+
+> 两种产物都不再生成 `series.html`、`custom.html` 等独立页面，线上地址形如 `/#/series?s=classic`。
 
 > 浏览器要求用户手势后才能启动音频，点击「播放/试听」即可。
 >
@@ -50,7 +52,8 @@ npm run build:all     # 两者都生成
 ```
 8-bit/
 ├── package.json               # 构建脚本（dev / build / build:single）
-├── vite.config.js             # 多页面构建配置（--mode single 为单文件模式）
+├── app.html                   # SPA 壳（模板占位 + 单入口脚本），构建为 index.html
+├── vite.config.js             # SPA 构建配置（--mode single 为单文件模式）
 ├── index.html                 # 首页：系列卡片 + 我的作品
 ├── series.html                # 系列页：?s=<seriesId> / s=mine / s=favorites
 ├── custom.html                # 谱曲器
@@ -61,9 +64,11 @@ npm run build:all     # 两者都生成
 │   ├── manifest.webmanifest   # PWA 清单
 │   └── assets/                # favicon 与 PWA 图标
 ├── scripts/
+│   ├── plugin-templates.js    # 把 6 个页面片段注入 SPA 壳（dev/build）
 │   ├── plugin-inline.js       # 单文件内联插件
 │   ├── plugin-sw.js           # 构建时按产物生成 sw.js
-│   └── build-single.mjs       # 逐页构建单文件产物
+│   ├── build-multi.mjs        # 多文件构建（输出 dist/index.html + assets）
+│   └── build-single.mjs       # 单文件构建（输出 dist-single/index.html）
 ├── css/
 │   ├── base.css               # 变量、重置、导航、按钮、页脚
 │   ├── playlist.css           # 首页卡片、系列页、播放器、像素可视化容器
@@ -169,7 +174,7 @@ WAV 导出：44.1 kHz / 16-bit / 立体声，离线渲染一整遍循环并补 2
 
 - **运行时零依赖**：页面代码只使用原生 API；唯一的构建依赖是 Vite
 - **构建方式**：源码为 ES module 入口（`js/entries/`），各模块仍通过 `window.Chip` 共享；不要恢复成裸 `<script>` 顺序引用
-- 新增页面：在 `vite.config.js` 的 `rollupOptions.input` 注册、创建 `js/entries/entry-*.js`，并把页面脚本替换为该入口
+- 新增页面：在 `scripts/plugin-templates.js` 的 `PAGES` 中登记页面 HTML、在 `js/entries/entry-single.js` 导入对应页面模块、新增 `Chip.Pages.<name>` 初始化函数，并在 `entry-single` 的 `PAGE_FN` 中登记路由名；源码中的 `.html` 页面同时保留为模板来源
 - 修改 `css/`、`js/` 后重新构建；多文件构建的 `sw.js` 会按 `Chip.VERSION` 自动生成缓存版本，发布前记得提升版本号
 - 新增 UI 文案需同时补充中文与英文（`i18n.js` 或 `.zh`/`.en` 双 span）
 - 音频引擎的实时与离线路径共用 `scheduleBar`，新增音色/效果时两条路径都要验证

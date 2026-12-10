@@ -1,51 +1,12 @@
-/* 单文件构建插件：
- * 1. 从 6 个页面 HTML 提取 body 片段，注入到 single.html 的模板占位符；
- * 2. 把打包后的 JS / CSS / 图标内联进唯一的 HTML。
+/* 单文件内联插件：把打包后的 JS / CSS / 图标内联进唯一的 HTML。
+ * 页面模板由 plugin-templates.js 注入。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
-const PAGES = [
-  { page: 'home', file: 'index.html' },
-  { page: 'series', file: 'series.html' },
-  { page: 'custom', file: 'custom.html' },
-  { page: 'journey', file: 'journey.html' },
-  { page: 'publish', file: 'publish.html' },
-  { page: 'about', file: 'about.html' }
-];
-
 function attr(tag, name) {
   const m = new RegExp(name + '="([^"]*)"', 'i').exec(tag);
   return m ? m[1] : null;
-}
-
-function escapeAttr(s) {
-  return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function buildTemplates() {
-  return PAGES.map((p) => {
-    const html = fs.readFileSync(p.file, 'utf8');
-    const m = /<body([^>]*)>([\s\S]*?)<\/body>/i.exec(html);
-    if (!m) throw new Error('body not found: ' + p.file);
-    const attrs = m[1];
-    const inner = m[2].replace(/<script[\s\S]*?<\/script>/gi, '');
-    const tzh = attr(attrs, 'data-title-zh') || '';
-    const ten = attr(attrs, 'data-title-en') || '';
-    const bodyClass = (attr(attrs, 'class') || '')
-      .split(/\s+/)
-      .filter((c) => c && c !== 'lang-zh' && c !== 'lang-en')
-      .join(' ');
-    return '<template data-page="' + p.page + '"' +
-      ' data-title-zh="' + escapeAttr(tzh) + '"' +
-      ' data-title-en="' + escapeAttr(ten) + '"' +
-      ' data-body-class="' + escapeAttr(bodyClass) + '">\n' +
-      inner + '\n</template>';
-  }).join('\n');
 }
 
 export function inlineSingle() {
@@ -61,13 +22,9 @@ export function inlineSingle() {
         /* 图标缺失时保留原引用 */
       }
 
-      const templates = buildTemplates();
-
       for (const [fileName, item] of Object.entries(bundle)) {
         if (!fileName.endsWith('.html')) continue;
         let html = item.source;
-
-        html = html.replace('<!--PAGE_TEMPLATES-->', templates);
 
         html = html.replace(/<link\b[^>]*>/gi, (tag) => {
           const rel = (attr(tag, 'rel') || '').toLowerCase();

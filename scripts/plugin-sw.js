@@ -39,7 +39,7 @@ export function generateServiceWorker() {
         if (f === '/sw.js') return false;
         return /\.(html|css|js|png|svg|webmanifest)$/i.test(f);
       });
-      const assets = files.map((f) => '.' + f);
+      const assets = files.map((f) => (f === '/app.html' ? './index.html' : '.' + f));
       const version = readVersion();
 
       const sw = [

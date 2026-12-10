@@ -12,7 +12,7 @@
       Object.keys(params).forEach(function (k) { usp.set(k, params[k]); });
       qs = '?' + usp.toString();
     }
-    if (Chip.SINGLE) {
+    if (Chip.ROUTER) {
       var target = '#/' + page + qs;
       if (location.hash === target) location.reload();
       else location.hash = target;

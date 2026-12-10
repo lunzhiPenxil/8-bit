@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/build-multi.mjs",
     "build:single": "node scripts/build-single.mjs",
     "build:all": "npm run build && npm run build:single",
     "preview": "vite preview"

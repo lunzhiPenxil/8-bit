@@ -38,7 +38,7 @@
     var payload = Chip.Codec.encode(state);
     if (!payload) return null;
     var name = state.name && (state.name.zh || state.name.en);
-    if (Chip.SINGLE) {
+    if (Chip.ROUTER) {
       var single = location.href.split('#')[0] + '#/publish?s=' + payload;
       if (name) single += '&n=' + encodeURIComponent(name);
       if (author) single += '&a=' + encodeURIComponent(author);

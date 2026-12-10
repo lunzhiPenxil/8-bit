@@ -34,7 +34,8 @@ window.qrcode = qrcode;
 (function () {
   'use strict';
   var Chip = window.Chip;
-  Chip.SINGLE = true;
+  Chip.ROUTER = true;
+  Chip.SINGLE = import.meta.env.MODE === 'single';
 
   var PAGE_FN = {
     home: 'home',
