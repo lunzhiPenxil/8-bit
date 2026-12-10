@@ -36,10 +36,8 @@
   var currentTrack = 0;
   var autoNext = Chip.Storage.get(Chip.Storage.KEYS.autoNext, '0') === '1';
   var rafId = null;
-  var bars = [];
+  var pixelViz = null;
   var cells = [];
-  var vizUsableH = 100;
-  var MIN_H = 8;
 
   /* ---------- 数据 ---------- */
   function loadTracks() {
@@ -100,47 +98,12 @@
       '</div>';
   }
 
-  /* ---------- 可视化波形条 ---------- */
-  function buildBars() {
-    for (var i = 0; i < 24; i++) {
-      var el = document.createElement('div');
-      el.className = 'bar';
-      vizEl.appendChild(el);
-      bars.push(el);
-    }
-  }
-
-  function measureViz() {
-    var rect = vizEl.getBoundingClientRect();
-    var cs = getComputedStyle(vizEl);
-    var padTop = parseFloat(cs.paddingTop) || 0;
-    var padBot = parseFloat(cs.paddingBottom) || 0;
-    var borTop = parseFloat(cs.borderTopWidth) || 0;
-    var borBot = parseFloat(cs.borderBottomWidth) || 0;
-    vizUsableH = Math.max(30, rect.height - padTop - padBot - borTop - borBot - 4);
-  }
-
-  function updateViz() {
-    var data = engine.getSpectrum();
-    if (!data) return;
-
-    var i;
-    var peak = 0;
-    for (i = 0; i < bars.length; i++) {
-      var v = data[i * 2] || 0;
-      if (v > peak) peak = v;
-    }
-
-    if (peak < 12) {
-      for (i = 0; i < bars.length; i++) bars[i].style.height = MIN_H + 'px';
-      return;
-    }
-
-    var range = vizUsableH - MIN_H;
-    for (i = 0; i < bars.length; i++) {
-      var vv = data[i * 2] || 0;
-      bars[i].style.height = (MIN_H + (vv / peak) * range).toFixed(1) + 'px';
-    }
+  /* ---------- 像素可视化 ---------- */
+  function initPixelViz() {
+    var canvas = document.createElement('canvas');
+    canvas.className = 'pixel-canvas';
+    vizEl.appendChild(canvas);
+    pixelViz = Chip.PixelViz.create(canvas);
   }
 
   /* ---------- 列表 ---------- */
@@ -245,13 +208,13 @@
     }
     updatePlayerInfo();
     for (var i = 0; i < cells.length; i++) cells[i].classList.remove('on');
-    for (var j = 0; j < bars.length; j++) bars[j].style.height = MIN_H + 'px';
+    if (pixelViz) pixelViz.reset();
   }
 
   /* ---------- 动画循环 ---------- */
   function animate() {
     if (!engine.isPlaying()) return;
-    updateViz();
+    if (pixelViz) pixelViz.draw();
 
     var state = engine.getState();
     if (state.loopStartTime > 0 && cells.length && state.track) {
@@ -276,7 +239,6 @@
         var ctx = engine.init();
         var start = function () {
           playTrack(currentTrack);
-          measureViz();
           animate();
         };
         if (ctx.state === 'suspended' && ctx.resume) {
@@ -329,8 +291,6 @@
     }
   });
 
-  window.addEventListener('resize', measureViz);
-
   /* ---------- 初始化 ---------- */
   Chip.UI.initPage();
   loadTracks();
@@ -343,8 +303,7 @@
     else renderUnknown();
   } else {
     renderBanner();
-    buildBars();
-    measureViz();
+    initPixelViz();
     var savedVol = Chip.Storage.getNumber(Chip.Storage.KEYS.volume, 0.6);
     engine.setVolume(savedVol);
     volSlider.value = Math.round(savedVol * 100);

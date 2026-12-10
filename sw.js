@@ -1,7 +1,7 @@
 /* 8-Bit Chiptune — Service Worker
  * 预缓存全部静态资源，cache-first；部署新版本时修改 CACHE_VERSION。
  */
-var CACHE_VERSION = 'chip8-v2.0.10';
+var CACHE_VERSION = 'chip8-v2.0.11';
 
 var ASSETS = [
   './',
@@ -26,6 +26,7 @@ var ASSETS = [
   './js/tracks/tracks-neon-city.js',
   './js/covers.js',
   './js/engine.js',
+  './js/pixel-viz.js',
   './js/ui.js',
   './js/pwa.js',
   './js/home.js',

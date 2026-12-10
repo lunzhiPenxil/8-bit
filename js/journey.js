@@ -38,15 +38,11 @@
     }
   ];
 
-  var VIZ_BARS = 24;
-  var MIN_H = 8;
-
   var journey = { step: 0, templateIndex: 0, cfg: null, track: null, seed: null, seedName: null, bars: 8, seedCfg: null };
   var playing = false;
-  var vizBars = [];
+  var pixelViz = null;
   var cells = [];
   var rafId = null;
-  var vizUsableH = 100;
 
   var btn = document.getElementById('btnJourney');
   var vizEl = document.getElementById('viz');
@@ -251,44 +247,12 @@
     btn.textContent = playing ? Chip.t('stop') : Chip.t('startJourney');
   }
 
-  /* ---------- 可视化 ---------- */
-  function buildViz() {
-    for (var i = 0; i < VIZ_BARS; i++) {
-      var el = document.createElement('div');
-      el.className = 'bar';
-      vizEl.appendChild(el);
-      vizBars.push(el);
-    }
-  }
-
-  function measureViz() {
-    var rect = vizEl.getBoundingClientRect();
-    var cs = getComputedStyle(vizEl);
-    var padTop = parseFloat(cs.paddingTop) || 0;
-    var padBot = parseFloat(cs.paddingBottom) || 0;
-    var borTop = parseFloat(cs.borderTopWidth) || 0;
-    var borBot = parseFloat(cs.borderBottomWidth) || 0;
-    vizUsableH = Math.max(30, rect.height - padTop - padBot - borTop - borBot - 4);
-  }
-
-  function updateViz() {
-    var data = engine.getSpectrum();
-    if (!data) return;
-    var i;
-    var peak = 0;
-    for (i = 0; i < vizBars.length; i++) {
-      var v = data[i * 2] || 0;
-      if (v > peak) peak = v;
-    }
-    if (peak < 12) {
-      for (i = 0; i < vizBars.length; i++) vizBars[i].style.height = MIN_H + 'px';
-      return;
-    }
-    var range = vizUsableH - MIN_H;
-    for (i = 0; i < vizBars.length; i++) {
-      var vv = data[i * 2] || 0;
-      vizBars[i].style.height = (MIN_H + (vv / peak) * range).toFixed(1) + 'px';
-    }
+  /* ---------- 像素可视化 ---------- */
+  function initPixelViz() {
+    var canvas = document.createElement('canvas');
+    canvas.className = 'pixel-canvas';
+    vizEl.appendChild(canvas);
+    pixelViz = Chip.PixelViz.create(canvas);
   }
 
   function buildCells(n) {
@@ -304,7 +268,6 @@
 
   function clearVisuals() {
     for (var i = 0; i < cells.length; i++) cells[i].classList.remove('on');
-    for (var j = 0; j < vizBars.length; j++) vizBars[j].style.height = MIN_H + 'px';
   }
 
   /* ---------- 播放 ---------- */
@@ -313,7 +276,7 @@
       rafId = null;
       return;
     }
-    updateViz();
+    if (pixelViz) pixelViz.draw();
     var st = engine.getState();
     if (st.loopStartTime > 0 && cells.length && st.track) {
       var elapsed = st.currentTime - st.loopStartTime;
@@ -380,14 +343,14 @@
     }
     updateButton();
     clearVisuals();
+    if (pixelViz) pixelViz.reset();
   }
 
   /* ---------- 初始化 ---------- */
   function init() {
     Chip.UI.initPage();
     loadSeed();
-    buildViz();
-    measureViz();
+    initPixelViz();
     buildCells(journey.bars);
 
     var savedVol = Chip.Storage.getNumber(Chip.Storage.KEYS.volume, 0.6);
@@ -412,7 +375,6 @@
       updateButton();
     });
 
-    window.addEventListener('resize', measureViz);
     updateInfo();
     updateButton();
   }
