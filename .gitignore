@@ -1,0 +1,22 @@
+# 依赖（未来引入工具链时使用）
+node_modules/
+
+# 构建产物
+dist/
+*.min.js
+*.min.css
+
+# 操作系统
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 编辑器 / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 本地日志与临时文件
+*.log
+.tmp/

@@ -1,0 +1,2 @@
+# 统一按文本处理，Windows 工作区保持 CRLF
+* text=auto eol=crlf
