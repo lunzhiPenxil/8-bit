@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#08080f">
+<title>发布作品 · 8-Bit 芯片音乐</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/playlist.css">
+<link rel="stylesheet" href="css/publish.css">
+</head>
+<body class="lang-zh" data-title-zh="发布作品 · 8-Bit 芯片音乐" data-title-en="Published Track · 8-Bit Chiptune">
+<div class="app">
+
+  <nav class="site-nav">
+    <a class="brand" href="index.html">8-BIT<span class="mark">▮</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="index.html"><span class="zh">歌单</span><span class="en">PLAYLIST</span></a>
+      <a class="nav-link" href="custom.html"><span class="zh">谱曲</span><span class="en">COMPOSE</span></a>
+      <a class="nav-link" href="about.html"><span class="zh">关于</span><span class="en">ABOUT</span></a>
+    </div>
+    <button class="lang-btn" id="langBtn">EN</button>
+  </nav>
+
+  <main class="publish-main">
+    <section class="publish-hero">
+      <div class="publish-kicker">◈ <span class="zh">发布作品</span><span class="en">PUBLISHED TRACK</span></div>
+      <h1 id="publishName">—</h1>
+      <div class="publish-meta" id="publishMeta"></div>
+    </section>
+
+    <div class="publish-card" id="publishCard">
+      <div class="pixel" id="viz"></div>
+      <div class="bargrid" id="barGrid"></div>
+
+      <div class="controls">
+        <button class="btn primary" id="btnPlayPublish">▶ 试听</button>
+      </div>
+
+      <div class="volume-row">
+        <span class="vol-label"><span class="zh">音量</span><span class="en">VOL</span></span>
+        <input type="range" id="volSlider" min="0" max="100" step="1" value="60" aria-label="Volume">
+        <span class="vol-val" id="volVal">60</span>
+      </div>
+
+      <div class="publish-actions">
+        <button class="btn publish-add" id="btnAdd">＋ 加入我的作品</button>
+        <a class="btn ghost" id="linkMine" href="series.html?s=mine" hidden>查看我的作品</a>
+      </div>
+      <div class="share-note" id="publishStatus"></div>
+    </div>
+
+    <div class="empty-state" id="publishError" hidden>
+      <div class="empty-title">
+        <span class="zh">发布链接无效或已损坏</span><span class="en">INVALID PUBLISH LINK</span>
+      </div>
+      <p>
+        <span class="zh">链接可能不完整，请向发布者重新获取。</span>
+        <span class="en">The link may be incomplete. Ask the publisher for a new one.</span>
+      </p>
+      <a class="btn" href="index.html"><span class="zh">返回首页</span><span class="en">BACK HOME</span></a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>AGPL-3.0 · <span class="zh">仑质</span><span class="en">LUNZHI</span></span>
+    <span id="version"></span>
+  </footer>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/pixel-viz.js"></script>
+<script src="js/codec.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/publish.js"></script>
+<script src="js/pwa.js"></script>
+</body>
+</html>

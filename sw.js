@@ -1,7 +1,7 @@
 /* 8-Bit Chiptune — Service Worker
  * 预缓存全部静态资源，cache-first；部署新版本时修改 CACHE_VERSION。
  */
-var CACHE_VERSION = 'chip8-v2.0.11';
+var CACHE_VERSION = 'chip8-v2.1.0';
 
 var ASSETS = [
   './',
@@ -10,11 +10,13 @@ var ASSETS = [
   './custom.html',
   './about.html',
   './journey.html',
+  './publish.html',
   './css/base.css',
   './css/playlist.css',
   './css/composer.css',
   './css/about.css',
   './css/journey.css',
+  './css/publish.css',
   './js/config.js',
   './js/storage.js',
   './js/i18n.js',
@@ -38,6 +40,7 @@ var ASSETS = [
   './js/share.js',
   './js/composer.js',
   './js/journey.js',
+  './js/publish.js',
   './vendor/qrcodegen.js',
   './assets/favicon.svg',
   './assets/icons/icon-192.png',

@@ -43,8 +43,14 @@
           <button class="btn" id="btnSave">
             <span class="zh">保存</span><span class="en">SAVE</span>
           </button>
-          <button class="btn" id="btnShare">
-            <span class="zh">分享 / 导出</span><span class="en">SHARE</span>
+          <button class="icon-btn" id="btnExport">
+            <span class="zh">导出</span><span class="en">EXPORT</span>
+          </button>
+          <button class="icon-btn" id="btnImport">
+            <span class="zh">导入</span><span class="en">IMPORT</span>
+          </button>
+          <button class="btn publish" id="btnPublish">
+            <span class="zh">发布</span><span class="en">PUBLISH</span>
           </button>
           <button class="icon-btn" id="btnMyWorks">
             <span class="zh">我的作品</span><span class="en">MY TRACKS</span>
@@ -217,34 +223,43 @@
       <button class="modal-close" id="modalClose" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
-      <div id="sharePane" hidden>
-        <div class="share-block">
-          <div class="share-label"><span class="zh">分享链接</span><span class="en">SHARE LINK</span></div>
-          <div class="share-row">
-            <input type="text" id="shareUrl" readonly>
-            <button class="icon-btn" id="btnCopyUrl">
-              <span class="zh">复制</span><span class="en">COPY</span>
-            </button>
-          </div>
-          <div class="share-note" id="shareNote"></div>
-        </div>
-        <div class="share-qr">
-          <canvas id="qrCanvas"></canvas>
-          <div class="qr-hint"><span class="zh">扫码打开并试听</span><span class="en">SCAN TO OPEN &amp; LISTEN</span></div>
-        </div>
+      <div id="exportPane" hidden>
         <div class="share-actions">
-          <button class="icon-btn" id="btnDownloadQr">
-            <span class="zh">下载二维码</span><span class="en">DOWNLOAD QR</span>
-          </button>
           <button class="icon-btn" id="btnExportJson">JSON</button>
-          <button class="icon-btn" id="btnImportJson">
-            <span class="zh">导入 JSON</span><span class="en">IMPORT JSON</span>
-          </button>
           <button class="icon-btn" id="btnExportWav">
             <span class="zh">导出 WAV</span><span class="en">EXPORT WAV</span>
           </button>
         </div>
-        <div class="share-status" id="shareStatus"></div>
+        <div class="share-status" id="exportStatus"></div>
+        <div class="share-note">
+          <span class="zh">导出为文件保存或分发；导入请使用工具栏的「导入」。</span>
+          <span class="en">Export as files; use the Import button to load JSON.</span>
+        </div>
+      </div>
+      <div id="publishPane" hidden>
+        <div class="share-block">
+          <div class="share-label"><span class="zh">发布链接</span><span class="en">PUBLISH LINK</span></div>
+          <div class="share-row">
+            <input type="text" id="publishUrl" readonly>
+            <button class="icon-btn" id="btnCopyPublish">
+              <span class="zh">复制</span><span class="en">COPY</span>
+            </button>
+          </div>
+          <div class="share-note" id="publishNote"></div>
+        </div>
+        <div class="share-qr">
+          <canvas id="publishQr"></canvas>
+          <div class="qr-hint"><span class="zh">扫码试听</span><span class="en">SCAN TO LISTEN</span></div>
+        </div>
+        <div class="share-actions">
+          <button class="icon-btn" id="btnDownloadPublishQr">
+            <span class="zh">下载二维码</span><span class="en">DOWNLOAD QR</span>
+          </button>
+        </div>
+        <div class="share-note">
+          <span class="zh">接收者可试听并加入自己的收藏，但不能编辑。</span>
+          <span class="en">Listeners can play it and add it to their own tracks, but cannot edit it.</span>
+        </div>
       </div>
       <div id="worksPane" hidden>
         <div class="works-list" id="worksList"></div>

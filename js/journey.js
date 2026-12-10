@@ -151,7 +151,10 @@
       var reverbRange = seedRange(t.reverb[0], t.reverb[1], 'reverb');
       var noteLenRange = seedRange(t.noteLen[0], t.noteLen[1], 'noteLen');
 
-      cfg.bpm = Math.round(clamp(prev.bpm + randRange(-6, 6), bpmRange[0], bpmRange[1]));
+      /* 速度尽量稳定：多数曲目完全沿用上一首，偶尔小幅变化 */
+      var nextBpm = prev.bpm;
+      if (Math.random() < 0.25) nextBpm = prev.bpm + randRange(-4, 4);
+      cfg.bpm = Math.round(clamp(nextBpm, bpmRange[0], bpmRange[1]));
       cfg.root = Math.random() < 0.7 ? prev.root : pick(Chip.ROOTS);
       cfg.mode = Math.random() < 0.65 ? prev.mode : pick(t.modes);
       cfg.leadWave = Math.random() < 0.8 ? prev.leadWave : pick(t.waves);

@@ -606,3 +606,13 @@
   }
   body.page-composer .site-footer { display: none; }
 }
+
+/* 发布按钮 */
+.btn.publish {
+  border-color: var(--accent2);
+  color: var(--accent2);
+}
+.btn.publish:hover {
+  background: var(--accent2);
+  color: #08080f;
+}

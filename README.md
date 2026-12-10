@@ -13,7 +13,9 @@
   - 曲风维度：BPM、Swing、根音/音阶、主音八度、主音/贝斯波形、低通亮度、Echo、Reverb、三声部音量、音符长度
   - 试听播放头高亮、撤销/重做、小节增删/复制、随机灵感生成、鼓模板快捷键
 - **作品**：保存到浏览器本地（localStorage），草稿自动保存与恢复；首页/系列页「我的作品」可直接播放
-- **分享与导出**：URL 分享链接（位压缩编码）、二维码与分享图、JSON 导入导出、WAV 音频导出
+- **发布**：生成只读成品链接（`publish.html`）与二维码；接收者可试听并「加入我的作品」，不能编辑
+- **随机旅程**：从任意曲目出发的保守随机连续播放，参数缓慢漂移、速度稳定、切歌无缝
+- **导出与导入**：导出 JSON / WAV 文件；导入 JSON 为独立入口
 - **中英双语**、**PWA 可安装**、离线可用（http(s) 下）
 
 ## 运行
@@ -36,13 +38,17 @@ python -m http.server 8000
 ├── index.html                 # 首页：系列卡片 + 我的作品
 ├── series.html                # 系列页：?s=<seriesId> 或 s=mine
 ├── custom.html                # 谱曲器
+├── journey.html               # 随机旅程
+├── publish.html               # 发布作品（只读成品页）
 ├── about.html                 # 关于页
 ├── manifest.webmanifest       # PWA 清单
 ├── sw.js                      # Service Worker（离线缓存，修改资源后需 bump CACHE_VERSION）
 ├── css/
 │   ├── base.css               # 变量、重置、导航、按钮、页脚
-│   ├── playlist.css           # 首页卡片、系列页、播放器
+│   ├── playlist.css           # 首页卡片、系列页、播放器、像素可视化容器
 │   ├── composer.css           # 谱曲器、模态、toast
+│   ├── journey.css            # 随机旅程
+│   ├── publish.css            # 发布作品页
 │   └── about.css              # 关于页
 ├── js/
 │   ├── config.js              # 音高表、音阶、波形、鼓预设、曲风默认值
@@ -53,15 +59,18 @@ python -m http.server 8000
 │   ├── tracks.js              # 曲目聚合 + 系列筛选
 │   ├── covers.js              # 像素封面生成器
 │   ├── engine.js              # 音频引擎：合成/调度/效果链/离线渲染
+│   ├── pixel-viz.js           # 随音乐变化的像素可视化
 │   ├── grid.js                # 音序网格编辑器
-│   ├── generate.js            # 随机灵感生成
+│   ├── generate.js            # 随机灵感 / 全随机生成
 │   ├── codec.js               # 曲目校验 + URL 位压缩编解码
 │   ├── wav.js                 # WAV（PCM16）编码与峰值归一化
-│   ├── share.js               # 分享链接、二维码、JSON/WAV 导出
+│   ├── share.js               # 发布/分享链接、二维码、JSON/WAV 导出
 │   ├── ui.js                  # 页面初始化、语言切换
 │   ├── pwa.js                 # Service Worker 注册
 │   ├── home.js                # 首页逻辑
 │   ├── playlist.js            # 系列页逻辑
+│   ├── journey.js             # 随机旅程逻辑
+│   ├── publish.js             # 发布作品页逻辑
 │   └── composer.js            # 谱曲器逻辑
 ├── vendor/qrcodegen.js        # 二维码生成（qrcode-generator, MIT）
 └── assets/                    # favicon 与 PWA 图标
@@ -102,8 +111,18 @@ python -m http.server 8000
 - **自由卷帘**：全部半音（2 个八度）；切换回音阶模式会自动吸附
 - 交互：鼠标点击/拖动绘制、右键删除；触摸设备轻点放置/删除
 - 撤销/重做：`Ctrl+Z` / `Ctrl+Shift+Z`（`Ctrl+Y`）；试听：`Space`
-- 作品保存在 localStorage；「分享 / 导出」内提供链接、二维码、JSON、WAV
-- URL 分享只包含音乐参数与设置（不含曲名），典型 8 小节曲目约 230–400 字符
+- 工具栏：保存 / 导出 / 导入 / 发布 / 我的作品
+  - **导出**：JSON 与 WAV 文件
+  - **导入**：直接选择 JSON 文件载入
+  - **发布**：生成只读成品链接（`publish.html#s=...&n=曲名`）与二维码；接收者可试听并「加入我的作品」，不能编辑
+- 作品保存在 localStorage；发布链接包含曲名，典型 8 小节曲目约 300–500 字符
+
+## 随机旅程
+
+- 入口：首页「随机旅程」按钮，或任意曲目右侧的 ◈（以该曲为起点）
+- 保守随机：4 个风格模板内漂移；BPM 约 75% 的曲目保持不变，偶尔小幅 ±4；调性、波形、效果小步变化
+- 从曲目出发时继承该曲的小节数与参数起点，漂移范围包含种子值
+- 每首播完自动生成下一首，并通过预调度精确对齐交接时刻，切歌无缝
 
 ## 分享数据格式
 

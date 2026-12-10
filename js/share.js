@@ -31,6 +31,17 @@
     return location.href.split('#')[0] + '#s=' + payload;
   }
 
+  /* 发布链接：指向只读成品页 publish.html，并附带曲名 */
+  function buildPublishUrl(state) {
+    var payload = Chip.Codec.encode(state);
+    if (!payload) return null;
+    var name = state.name && (state.name.zh || state.name.en);
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, 'publish.html');
+    var url = base + '#s=' + payload;
+    if (name) url += '&n=' + encodeURIComponent(name);
+    return url;
+  }
+
   function renderQr(canvas, text) {
     if (typeof qrcode !== 'function') throw new Error('qrcode missing');
     var qr = qrcode(0, 'M');
@@ -158,6 +169,7 @@
 
   Chip.Share = {
     buildUrl: buildUrl,
+    buildPublishUrl: buildPublishUrl,
     renderQr: renderQr,
     shareImage: buildShareImage,
     exportJson: exportJson,

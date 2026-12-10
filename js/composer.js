@@ -19,7 +19,7 @@
   var syncers = [];
   var dirty = true;
   var toastTimer = null;
-  var shareUrlValue = '';
+  var publishUrlValue = '';
 
   function $(id) { return document.getElementById(id); }
 
@@ -33,12 +33,13 @@
   var workNameInput = $('workName');
   var modal = $('modal');
   var modalTitle = $('modalTitle');
-  var sharePane = $('sharePane');
+  var exportPane = $('exportPane');
+  var publishPane = $('publishPane');
   var worksPane = $('worksPane');
-  var shareUrlInput = $('shareUrl');
-  var shareNote = $('shareNote');
-  var qrCanvas = $('qrCanvas');
-  var shareStatus = $('shareStatus');
+  var publishUrlInput = $('publishUrl');
+  var publishNote = $('publishNote');
+  var publishQr = $('publishQr');
+  var exportStatus = $('exportStatus');
   var worksListEl = $('worksList');
   var toastEl = $('toast');
   var importFile = $('importFile');
@@ -452,10 +453,12 @@
 
   function openModal(titleKey, pane) {
     modalTitle.textContent = Chip.t(titleKey);
-    sharePane.hidden = pane !== 'share';
+    exportPane.hidden = pane !== 'export';
+    publishPane.hidden = pane !== 'publish';
     worksPane.hidden = pane !== 'works';
     modal.hidden = false;
-    if (pane === 'share') refreshShare();
+    if (pane === 'export') exportStatus.textContent = '';
+    if (pane === 'publish') refreshPublish();
     if (pane === 'works') renderWorks();
   }
 
@@ -463,21 +466,20 @@
     modal.hidden = true;
   }
 
-  function refreshShare() {
-    var url = Chip.Share.buildUrl(state);
-    shareUrlValue = url || '';
-    shareUrlInput.value = url || '';
-    shareStatus.textContent = '';
+  function refreshPublish() {
+    var url = Chip.Share.buildPublishUrl(state);
+    publishUrlValue = url || '';
+    publishUrlInput.value = url || '';
     if (!url) {
-      shareNote.textContent = Chip.t('importFail');
+      publishNote.textContent = Chip.t('importFail');
       return;
     }
-    shareNote.textContent = url.length + ' chars' +
+    publishNote.textContent = url.length + ' chars' +
       (url.length > 1800 ? ' · ' + Chip.t('longUrl') : '');
     try {
-      Chip.Share.renderQr(qrCanvas, url);
+      Chip.Share.renderQr(publishQr, url);
     } catch (e) {
-      shareNote.textContent = Chip.t('importFail');
+      publishNote.textContent = Chip.t('importFail');
     }
   }
 
@@ -525,34 +527,32 @@
 
   function bindShareUI() {
     $('btnSave').addEventListener('click', saveWork);
-    $('btnShare').addEventListener('click', function () { openModal('shareTitle', 'share'); });
+    $('btnExport').addEventListener('click', function () { openModal('exportTitle', 'export'); });
+    $('btnPublish').addEventListener('click', function () { openModal('publishTitle', 'publish'); });
+    $('btnImport').addEventListener('click', function () { importFile.click(); });
     $('btnMyWorks').addEventListener('click', function () { openModal('worksTitle', 'works'); });
     $('modalClose').addEventListener('click', closeModal);
     modal.addEventListener('click', function (e) {
       if (e.target === modal) closeModal();
     });
 
-    $('btnCopyUrl').addEventListener('click', function () {
-      if (!shareUrlValue) return;
-      Chip.Share.copyText(shareUrlValue, function (ok) {
+    $('btnCopyPublish').addEventListener('click', function () {
+      if (!publishUrlValue) return;
+      Chip.Share.copyText(publishUrlValue, function (ok) {
         toast(ok ? Chip.t('copied') : Chip.t('importFail'));
       });
     });
 
-    $('btnDownloadQr').addEventListener('click', function () {
-      if (!shareUrlValue) return;
-      var img = Chip.Share.shareImage(shareUrlValue, workNameInput.value || 'Untitled');
+    $('btnDownloadPublishQr').addEventListener('click', function () {
+      if (!publishUrlValue) return;
+      var img = Chip.Share.shareImage(publishUrlValue, workNameInput.value || 'Untitled');
       img.toBlob(function (blob) {
-        if (blob) Chip.Share.downloadBlob(blob, Chip.Share.fileName(state) + '-qr.png');
+        if (blob) Chip.Share.downloadBlob(blob, Chip.Share.fileName(state) + '-publish-qr.png');
       }, 'image/png');
     });
 
     $('btnExportJson').addEventListener('click', function () {
       Chip.Share.exportJson(state);
-    });
-
-    $('btnImportJson').addEventListener('click', function () {
-      importFile.click();
     });
 
     importFile.addEventListener('change', function () {
@@ -563,7 +563,7 @@
           applyTrack(res.track);
           state.id = 'draft';
           toast(Chip.t('importOk'));
-          closeModal();
+          if (!modal.hidden) closeModal();
         } else {
           toast(Chip.t('importFail'));
         }
@@ -575,19 +575,19 @@
       var btn = this;
       if (btn.disabled) return;
       btn.disabled = true;
-      shareStatus.textContent = Chip.t('rendering');
+      exportStatus.textContent = Chip.t('rendering');
       Chip.Share.exportWav(state, function (status) {
         if (status === 'done') {
-          shareStatus.textContent = Chip.t('wavDone');
+          exportStatus.textContent = Chip.t('wavDone');
           toast(Chip.t('wavDone'));
         } else if (status === 'error') {
-          shareStatus.textContent = Chip.t('wavError');
+          exportStatus.textContent = Chip.t('wavError');
         }
       }).then(function () {
         btn.disabled = false;
       }, function () {
         btn.disabled = false;
-        shareStatus.textContent = Chip.t('wavError');
+        exportStatus.textContent = Chip.t('wavError');
       });
     });
 
