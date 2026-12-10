@@ -90,12 +90,15 @@
     var html = [];
 
     container.classList.toggle('drums', isDrums);
+    container.style.setProperty('--cols', String(cols.length));
+    container.style.setProperty('--col-min', isDrums ? '76px' : '28px');
+    container.style.setProperty('--col-max', isDrums ? '150px' : '1fr');
 
     html.push('<div class="grid-table">');
 
     /* 表头：音高 / 鼓声部标签（sticky top） */
     html.push('<div class="grid-head"><div class="grid-corner"></div>');
-    html.push('<div class="grid-head-cells" style="grid-template-columns:repeat(' + cols.length + ',var(--cell-w))">');
+    html.push('<div class="grid-head-cells">');
     for (var c = 0; c < cols.length; c++) {
       var col = cols[c];
       var headCls = 'pitch-head' + (col.isRoot ? ' root' : '') + (col.voice ? ' voice-' + col.voice : '');
@@ -112,7 +115,7 @@
         if (s === spb - 1) rowCls += ' bar-last';
         html.push('<div class="' + rowCls + '" data-row="' + rowIndex + '">');
         html.push('<div class="grid-label">' + (b + 1) + '.' + (s + 1) + '</div>');
-        html.push('<div class="grid-cells" style="grid-template-columns:repeat(' + cols.length + ',var(--cell-w))">');
+        html.push('<div class="grid-cells">');
         for (var c2 = 0; c2 < cols.length; c2++) {
           var colDef = cols[c2];
           var on = isOn(colDef, b, s);

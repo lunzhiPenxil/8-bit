@@ -202,18 +202,30 @@
 
 /* ---------- 网格（纵向时间轴：行=时间，列=音高/鼓声部） ---------- */
 .grid-scroll {
-  --cell-w: 24px;
   --cell-h: 21px;
   --label-w: 56px;
+  --cols: 15;
+  --col-min: 28px;
   overflow: auto;
   max-height: 60vh;
   border: 1px solid var(--border);
   border-radius: 6px;
   background: #0a0a14;
   touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #2b2b4a transparent;
 }
-.grid-scroll.drums { --cell-w: 76px; }
-.grid-table { display: block; width: max-content; margin: 0 auto; }
+.grid-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.grid-scroll::-webkit-scrollbar-track { background: transparent; }
+.grid-scroll::-webkit-scrollbar-thumb {
+  background: #2b2b4a;
+  border-radius: 4px;
+}
+.grid-scroll::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+.grid-scroll::-webkit-scrollbar-corner { background: transparent; }
+
+.grid-table { display: block; width: 100%; min-width: max-content; }
+.grid-scroll.drums .grid-table { width: max-content; margin: 0 auto; }
 
 .grid-head {
   display: flex;
@@ -232,7 +244,11 @@
   background: #0d0d1a;
   border-right: 1px solid var(--border);
 }
-.grid-head-cells { display: grid; }
+.grid-head-cells {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(var(--col-min), var(--col-max, 1fr)));
+}
 .pitch-head {
   font-size: 8.5px;
   color: var(--dim);
@@ -271,10 +287,14 @@
 }
 .grid-row.bar-start .grid-label { color: var(--accent2); }
 
-.grid-cells { display: grid; }
+.grid-cells {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(var(--col-min), var(--col-max, 1fr)));
+}
 
 .cell {
-  width: var(--cell-w);
+  width: 100%;
   height: var(--cell-h);
   border-right: 1px solid #17172a;
   border-bottom: 1px solid #17172a;
@@ -305,11 +325,9 @@
 @media (max-width: 700px) {
   .grid-scroll {
     max-height: 52vh;
-    --cell-w: 30px;
     --cell-h: 26px;
     --label-w: 50px;
   }
-  .grid-scroll.drums { --cell-w: 80px; }
 }
 
 /* ---------- 状态栏 ---------- */

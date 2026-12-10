@@ -14,7 +14,19 @@
 * { box-sizing: border-box; }
 
 html, body { margin: 0; }
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: #22223d #08080f;
+}
+html::-webkit-scrollbar { width: 10px; height: 10px; }
+html::-webkit-scrollbar-track { background: #08080f; }
+html::-webkit-scrollbar-thumb {
+  background: #22223d;
+  border-radius: 5px;
+  border: 2px solid #08080f;
+}
+html::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 body {
   min-height: 100vh;
   display: flex;
