@@ -2,7 +2,9 @@
  * 保守随机：调性、速度、音色与效果在风格模板范围内缓慢漂移，
  * 每首播完自动生成下一首并无缝衔接播放。
  */
-(function () {
+var Chip = window.Chip;
+Chip.Pages = Chip.Pages || {};
+Chip.Pages.journey = function () {
   'use strict';
   var Chip = window.Chip;
   var engine = Chip.Engine;
@@ -383,4 +385,4 @@
   }
 
   init();
-})();
+};

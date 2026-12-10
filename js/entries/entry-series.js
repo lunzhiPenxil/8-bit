@@ -15,3 +15,5 @@ import '../pixel-viz.js';
 import '../ui.js';
 import '../playlist.js';
 import '../pwa.js';
+
+Chip.Pages.playlist();

@@ -1,7 +1,9 @@
 /* 8-Bit Chiptune — 首页
  * 渲染系列卡片网格与「我的作品」入口。
  */
-(function () {
+var Chip = window.Chip;
+Chip.Pages = Chip.Pages || {};
+Chip.Pages.home = function () {
   'use strict';
   var Chip = window.Chip;
 
@@ -86,4 +88,4 @@
   Chip.UI.initPage();
   renderAll();
   document.addEventListener('chip:langchange', renderAll);
-})();
+};

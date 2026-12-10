@@ -2,7 +2,9 @@
  * 状态管理、维度面板、试听与播放头、撤销/重做、小节管理、随机生成、
  * 作品保存、草稿、分享与导出。
  */
-(function () {
+var Chip = window.Chip;
+Chip.Pages = Chip.Pages || {};
+Chip.Pages.composer = function () {
   'use strict';
   var Chip = window.Chip;
   var engine = Chip.Engine;
@@ -766,4 +768,4 @@
   window.addEventListener('beforeunload', function () {
     if (dirty) saveDraft();
   });
-})();
+};

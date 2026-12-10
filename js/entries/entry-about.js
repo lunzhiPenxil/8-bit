@@ -12,3 +12,5 @@ import '../tracks.js';
 import '../ui.js';
 import '../about.js';
 import '../pwa.js';
+
+Chip.Pages.about();

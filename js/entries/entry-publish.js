@@ -9,3 +9,5 @@ import '../codec.js';
 import '../ui.js';
 import '../publish.js';
 import '../pwa.js';
+
+Chip.Pages.publish();

@@ -1,7 +1,9 @@
 /* 8-Bit Chiptune — 发布作品页
  * 只读成品：试听、像素可视化、加入「我的作品」，不提供编辑入口。
  */
-(function () {
+var Chip = window.Chip;
+Chip.Pages = Chip.Pages || {};
+Chip.Pages.publish = function () {
   'use strict';
   var Chip = window.Chip;
   var engine = Chip.Engine;
@@ -30,8 +32,7 @@
   var volVal = document.getElementById('volVal');
 
   function parseHash() {
-    var hash = location.hash ? location.hash.slice(1) : '';
-    var params = new URLSearchParams(hash);
+    var params = (Chip.route && Chip.route.params) ? Chip.route.params : new URLSearchParams(location.hash ? location.hash.slice(1) : '');
     var payload = params.get('s');
     if (!payload) return null;
     try {
@@ -148,7 +149,7 @@
         track: track
       }));
     } catch (e) {}
-    window.location.href = 'journey.html';
+    Chip.go('journey');
   }
 
   function init() {
@@ -190,4 +191,4 @@
   }
 
   init();
-})();
+};

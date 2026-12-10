@@ -39,7 +39,7 @@ npm run build:all     # 两者都生成
 ```
 
 - `dist/`：多文件成品，用于线上部署；包含分块 JS/CSS、manifest 与**构建时自动生成的 sw.js**（预缓存清单来自实际产物），PWA 需要 http(s)
-- `dist-single/`：每个页面一个自包含 HTML（JS/CSS/图标全部内联），可直接 `file://` 双击打开或单独分发；不含 PWA / Service Worker
+- `dist-single/index.html`：**真正的单文件成品**——一个 HTML 内含全部 6 个页面（hash 路由切换：`#/series?s=classic`、`#/custom`、`#/publish?...` 等），JS/CSS/图标全部内联，可直接 `file://` 双击或单独分发；不含 PWA / Service Worker
 
 > 浏览器要求用户手势后才能启动音频，点击「播放/试听」即可。
 >

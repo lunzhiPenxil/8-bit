@@ -13,3 +13,5 @@ import '../covers.js';
 import '../ui.js';
 import '../home.js';
 import '../pwa.js';
+
+Chip.Pages.home();

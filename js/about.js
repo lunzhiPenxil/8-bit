@@ -1,7 +1,9 @@
 /* 8-Bit Chiptune — 关于页逻辑
  * 渲染系列导览（语言切换时重建）。
  */
-(function () {
+var Chip = window.Chip;
+Chip.Pages = Chip.Pages || {};
+Chip.Pages.about = function () {
   'use strict';
   var Chip = window.Chip;
   var box = document.getElementById('seriesLines');
@@ -24,4 +26,4 @@
   Chip.UI.initPage();
   renderSeries();
   document.addEventListener('chip:langchange', renderSeries);
-})();
+};

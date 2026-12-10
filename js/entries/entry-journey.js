@@ -9,3 +9,5 @@ import '../generate.js';
 import '../ui.js';
 import '../journey.js';
 import '../pwa.js';
+
+Chip.Pages.journey();

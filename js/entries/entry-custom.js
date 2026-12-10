@@ -17,3 +17,5 @@ import '../pwa.js';
 
 /* share.js 通过全局名访问二维码生成器 */
 window.qrcode = qrcode;
+
+Chip.Pages.composer();

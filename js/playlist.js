@@ -1,12 +1,14 @@
 /* 8-Bit Chiptune — 系列页
  * 读取 ?s=<seriesId>（或 s=mine），渲染横幅、曲目列表与播放器。
  */
-(function () {
+var Chip = window.Chip;
+Chip.Pages = Chip.Pages || {};
+Chip.Pages.playlist = function () {
   'use strict';
   var Chip = window.Chip;
   var engine = Chip.Engine;
 
-  var params = new URLSearchParams(window.location.search);
+  var params = (Chip.route && Chip.route.params) ? Chip.route.params : new URLSearchParams(window.location.search);
   var seriesId = params.get('s') || 'classic';
   var isMine = seriesId === 'mine';
   var isFavorites = seriesId === 'favorites';
@@ -152,7 +154,7 @@
         track: track
       }));
     } catch (e) {}
-    window.location.href = 'journey.html';
+    Chip.go('journey');
   }
 
   function renderPlaylist() {
@@ -345,4 +347,4 @@
     updatePlayerInfo();
     bindEvents();
   }
-})();
+};

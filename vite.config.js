@@ -12,14 +12,16 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       assetsInlineLimit: single ? 40 * 1024 : 4096,
       rollupOptions: {
-        input: {
-          index: 'index.html',
-          series: 'series.html',
-          custom: 'custom.html',
-          journey: 'journey.html',
-          publish: 'publish.html',
-          about: 'about.html'
-        }
+        input: single
+          ? { single: 'single.html' }
+          : {
+              index: 'index.html',
+              series: 'series.html',
+              custom: 'custom.html',
+              journey: 'journey.html',
+              publish: 'publish.html',
+              about: 'about.html'
+            }
       }
     },
     plugins: single ? [inlineSingle()] : [generateServiceWorker()]

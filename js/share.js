@@ -31,11 +31,19 @@
     return location.href.split('#')[0] + '#s=' + payload;
   }
 
-  /* 发布链接：指向只读成品页 publish.html，附带曲名与作者署名 */
+  /* 发布链接：指向只读成品页 publish.html，附带曲名与作者署名；
+   * 单文件构建下改用同一文件的 hash 路由。
+   */
   function buildPublishUrl(state, author) {
     var payload = Chip.Codec.encode(state);
     if (!payload) return null;
     var name = state.name && (state.name.zh || state.name.en);
+    if (Chip.SINGLE) {
+      var single = location.href.split('#')[0] + '#/publish?s=' + payload;
+      if (name) single += '&n=' + encodeURIComponent(name);
+      if (author) single += '&a=' + encodeURIComponent(author);
+      return single;
+    }
     var base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, 'publish.html');
     var url = base + '#s=' + payload;
     if (name) url += '&n=' + encodeURIComponent(name);
