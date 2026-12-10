@@ -346,7 +346,7 @@
       cancelAnimationFrame(rafId);
       rafId = null;
     }
-    grid.highlightCol(-1);
+    grid.highlightRow(-1);
     updatePlayBtn();
   }
 
@@ -365,10 +365,10 @@
     var elapsed = st.currentTime - st.loopStartTime;
     if (elapsed >= 0) {
       var barDur = (60 / state.bpm) * 4;
-      var colDur = barDur / spb;
-      var totalCols = state.melody.length * spb;
-      var col = Math.floor(elapsed / colDur) % totalCols;
-      grid.highlightCol(col);
+      var stepDur = barDur / spb;
+      var totalRows = state.melody.length * spb;
+      var row = Math.floor(elapsed / stepDur) % totalRows;
+      grid.highlightRow(row);
     }
     rafId = requestAnimationFrame(tick);
   }

@@ -1,5 +1,6 @@
-/* 8-Bit Chiptune — 音序网格编辑器
- * 三轨视图（主旋律 8 步/小节、贝斯 4 步/小节、鼓 16 步/小节），
+/* 8-Bit Chiptune — 音序网格编辑器（纵向时间轴）
+ * 行 = 时间步（自上而下），列 = 音高或鼓声部。
+ * 主旋律 8 步/小节、贝斯 4 步/小节、鼓 16 步/小节（4 列声部）。
  * 支持音阶网格 / 自由半音卷帘、鼠标拖动绘制、触摸点击、右键删除。
  */
 (function () {
@@ -11,11 +12,12 @@
   var handlers = {};
   var tab = 'lead';
   var view = 'scale';
-  var cellsByCol = {};
-  var lastCol = -1;
+  var cellsByRow = {};
+  var rowEls = [];
+  var lastRow = -1;
   var stroke = null;
 
-  var DRUM_ROWS = [
+  var DRUM_COLS = [
     { voice: 'crash', label: 'CRASH' },
     { voice: 'hat', label: 'HAT' },
     { voice: 'snare', label: 'SNARE' },
@@ -26,117 +28,134 @@
     return tab === 'drums' ? 16 : (tab === 'bass' ? 4 : 8);
   }
 
-  function scaleRows(root, mode, octave) {
+  function scaleCols(root, mode, octave) {
     var iv = Chip.SCALES[mode] || Chip.SCALES.major;
     var n = iv.length;
     var base = Chip.noteToMidi(root + octave);
-    var rows = [];
-    for (var d = n * 2; d >= 0; d--) {
+    var cols = [];
+    /* 低音在左、高音在右 */
+    for (var d = 0; d <= n * 2; d++) {
       var oct = Math.floor(d / n);
       var idx = d - oct * n;
       var midi = base + oct * 12 + iv[idx];
-      rows.push({
+      cols.push({
         midi: midi,
         label: Chip.midiToNote(midi),
         isRoot: idx === 0
       });
     }
-    return rows;
+    return cols;
   }
 
-  function chromaticRows(octave) {
+  function chromaticCols(octave) {
     var base = Chip.noteToMidi(state.key.root + octave);
-    var rows = [];
-    for (var m = base + 24; m >= base; m--) {
-      rows.push({
+    var cols = [];
+    for (var m = base; m <= base + 24; m++) {
+      cols.push({
         midi: m,
         label: Chip.midiToNote(m),
         isRoot: m % 12 === base % 12
       });
     }
-    return rows;
+    return cols;
   }
 
-  function rowsFor(which, v) {
+  function colsFor(which, v) {
     if (which === 'drums') {
-      return DRUM_ROWS.map(function (r) {
-        return { voice: r.voice, label: r.label, isRoot: false };
+      return DRUM_COLS.map(function (c) {
+        return { voice: c.voice, label: c.label, isRoot: false };
       });
     }
     var octave = which === 'bass' ? 2 : 4;
-    if (v === 'scale') return scaleRows(state.key.root, state.key.mode, octave);
-    return chromaticRows(octave);
+    if (v === 'scale') return scaleCols(state.key.root, state.key.mode, octave);
+    return chromaticCols(octave);
   }
 
-  function isOn(row, bar, step) {
+  function isOn(colDef, bar, step) {
     if (tab === 'drums') {
-      var arr = state.drums[row.voice];
+      var arr = state.drums[colDef.voice];
       var str = arr && arr[bar];
       return !!str && str.charAt(step) === 'x';
     }
     var notes = tab === 'bass' ? state.bass : state.melody;
     var note = notes[bar] && notes[bar][step];
-    return !!note && Chip.noteToMidi(note) === row.midi;
+    return !!note && Chip.noteToMidi(note) === colDef.midi;
   }
 
   function render() {
-    var rows = rowsFor(tab, view);
+    var cols = colsFor(tab, view);
     var spb = stepsPerBar();
     var bars = state.melody.length;
-    var totalCols = bars * spb;
+    var isDrums = tab === 'drums';
     var html = [];
 
+    container.classList.toggle('drums', isDrums);
+
     html.push('<div class="grid-table">');
+
+    /* 表头：音高 / 鼓声部标签（sticky top） */
     html.push('<div class="grid-head"><div class="grid-corner"></div>');
-    html.push('<div class="grid-head-cells" style="grid-template-columns:repeat(' + totalCols + ',var(--cell-w))">');
-    for (var b = 0; b < bars; b++) {
-      html.push('<div class="bar-head" style="grid-column:span ' + spb + '">' + (b + 1) + '</div>');
+    html.push('<div class="grid-head-cells" style="grid-template-columns:repeat(' + cols.length + ',var(--cell-w))">');
+    for (var c = 0; c < cols.length; c++) {
+      var col = cols[c];
+      var headCls = 'pitch-head' + (col.isRoot ? ' root' : '') + (col.voice ? ' voice-' + col.voice : '');
+      html.push('<div class="' + headCls + '">' + col.label + '</div>');
     }
     html.push('</div></div>');
 
-    for (var r = 0; r < rows.length; r++) {
-      var row = rows[r];
-      var labelCls = 'grid-label' + (row.isRoot ? ' root' : '') + (row.voice ? ' voice-' + row.voice : '');
-      html.push('<div class="grid-row"><div class="' + labelCls + '">' + row.label + '</div>');
-      html.push('<div class="grid-cells" style="grid-template-columns:repeat(' + totalCols + ',var(--cell-w))">');
-      for (var bb = 0; bb < bars; bb++) {
-        for (var s = 0; s < spb; s++) {
-          var col = bb * spb + s;
-          var on = isOn(row, bb, s);
+    /* 时间行：每小节 spb 行 */
+    for (var b = 0; b < bars; b++) {
+      for (var s = 0; s < spb; s++) {
+        var rowIndex = b * spb + s;
+        var rowCls = 'grid-row';
+        if (s === 0) rowCls += ' bar-start';
+        if (s === spb - 1) rowCls += ' bar-last';
+        html.push('<div class="' + rowCls + '" data-row="' + rowIndex + '">');
+        html.push('<div class="grid-label">' + (b + 1) + '.' + (s + 1) + '</div>');
+        html.push('<div class="grid-cells" style="grid-template-columns:repeat(' + cols.length + ',var(--cell-w))">');
+        for (var c2 = 0; c2 < cols.length; c2++) {
+          var colDef = cols[c2];
+          var on = isOn(colDef, b, s);
           var cls = 'cell';
           if (on) cls += ' on';
-          if (on && row.voice) cls += ' v-' + row.voice;
+          if (on && colDef.voice) cls += ' v-' + colDef.voice;
           if (s === 0) cls += ' strong';
-          if (s === spb - 1) cls += ' bar-end';
           html.push('<div class="' + cls + '"' +
-            ' data-bar="' + bb + '" data-step="' + s + '" data-col="' + col + '"' +
-            (row.midi != null ? ' data-midi="' + row.midi + '"' : '') +
-            (row.voice ? ' data-voice="' + row.voice + '"' : '') + '></div>');
+            ' data-bar="' + b + '" data-step="' + s + '" data-row="' + rowIndex + '"' +
+            (colDef.midi != null ? ' data-midi="' + colDef.midi + '"' : '') +
+            (colDef.voice ? ' data-voice="' + colDef.voice + '"' : '') + '></div>');
         }
+        html.push('</div></div>');
       }
-      html.push('</div></div>');
     }
-    html.push('</div>');
 
+    html.push('</div>');
     container.innerHTML = html.join('');
     cacheCells();
-    lastCol = -1;
+    lastRow = -1;
   }
 
   function cacheCells() {
-    cellsByCol = {};
+    cellsByRow = {};
     var all = container.querySelectorAll('.cell');
     for (var i = 0; i < all.length; i++) {
-      var c = parseInt(all[i].getAttribute('data-col'), 10);
-      (cellsByCol[c] || (cellsByCol[c] = [])).push(all[i]);
+      var r = parseInt(all[i].getAttribute('data-row'), 10);
+      (cellsByRow[r] || (cellsByRow[r] = [])).push(all[i]);
+    }
+    rowEls = [];
+    var rows = container.querySelectorAll('.grid-row');
+    for (var j = 0; j < rows.length; j++) {
+      rowEls[parseInt(rows[j].getAttribute('data-row'), 10)] = rows[j];
     }
   }
 
-  function paintColumn(bar, step) {
-    var col = bar * stepsPerBar() + step;
-    var list = cellsByCol[col] || [];
+  /* 更新某一时间行的所有格子（单音轨道一行只应有一个音） */
+  function paintRow(row) {
+    var list = cellsByRow[row] || [];
     for (var i = 0; i < list.length; i++) {
       var el = list[i];
+      var bar = parseInt(el.getAttribute('data-bar'), 10);
+      var step = parseInt(el.getAttribute('data-step'), 10);
       var on;
       if (tab === 'drums') {
         var v = el.getAttribute('data-voice');
@@ -155,6 +174,7 @@
   function setCell(el, on) {
     var bar = parseInt(el.getAttribute('data-bar'), 10);
     var step = parseInt(el.getAttribute('data-step'), 10);
+    var row = parseInt(el.getAttribute('data-row'), 10);
 
     if (tab === 'drums') {
       var voice = el.getAttribute('data-voice');
@@ -175,7 +195,7 @@
         notes[bar][step] = null;
       }
     }
-    paintColumn(bar, step);
+    paintRow(row);
     return true;
   }
 
@@ -265,8 +285,8 @@
   /* 切换到音阶视图后，把所有音符吸附到可见音阶音 */
   function snapAll() {
     ['lead', 'bass'].forEach(function (which) {
-      var rows = rowsFor(which, view);
-      var midis = rows.map(function (r) { return r.midi; });
+      var cols = colsFor(which, view);
+      var midis = cols.map(function (c) { return c.midi; });
       var notes = which === 'bass' ? state.bass : state.melody;
       for (var b = 0; b < notes.length; b++) {
         for (var s = 0; s < notes[b].length; s++) {
@@ -286,15 +306,20 @@
     render();
   }
 
-  function highlightCol(col) {
-    if (col === lastCol) return;
-    var prev = lastCol;
-    lastCol = col;
-    if (prev >= 0 && cellsByCol[prev]) {
-      for (var i = 0; i < cellsByCol[prev].length; i++) cellsByCol[prev][i].classList.remove('cur');
-    }
-    if (col >= 0 && cellsByCol[col]) {
-      for (var j = 0; j < cellsByCol[col].length; j++) cellsByCol[col][j].classList.add('cur');
+  /* 播放头：高亮当前时间行，并在不可见时纵向滚动跟随 */
+  function highlightRow(row) {
+    if (row === lastRow) return;
+    var prev = lastRow;
+    lastRow = row;
+    if (prev >= 0 && rowEls[prev]) rowEls[prev].classList.remove('playing');
+    if (row >= 0 && rowEls[row]) {
+      rowEls[row].classList.add('playing');
+      var cr = container.getBoundingClientRect();
+      var er = rowEls[row].getBoundingClientRect();
+      var headH = 24;
+      if (er.top < cr.top + headH || er.bottom > cr.bottom) {
+        container.scrollTop += (er.top - cr.top) - (cr.height - headH) / 2;
+      }
     }
   }
 
@@ -307,6 +332,6 @@
     getView: function () { return view; },
     getStepsPerBar: stepsPerBar,
     snapAll: snapAll,
-    highlightCol: highlightCol
+    highlightRow: highlightRow
   };
 })();
