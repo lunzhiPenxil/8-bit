@@ -31,7 +31,9 @@
       unknownSeriesHint: '链接可能已失效，回到首页选择一个系列。',
       backHome: '返回首页',
       emptyMine: '还没有作品',
-      emptyMineHint: '打开谱曲器，写下你的第一段 8-bit 循环。'
+      emptyMineHint: '打开谱曲器，写下你的第一段 8-bit 循环。',
+      composePlay: '▶ 试听',
+      clearConfirm: '清空所有音符与鼓点？此操作可以撤销。'
     },
     en: {
       langButton: '中',
@@ -57,7 +59,9 @@
       unknownSeriesHint: 'This link may be outdated. Pick a series from the home page.',
       backHome: 'BACK HOME',
       emptyMine: 'NO TRACKS YET',
-      emptyMineHint: 'Open the composer and write your first 8-bit loop.'
+      emptyMineHint: 'Open the composer and write your first 8-bit loop.',
+      composePlay: '▶ Preview',
+      clearConfirm: 'Clear all notes and drums? You can undo this.'
     }
   };
 

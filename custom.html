@@ -7,9 +7,10 @@
 <title>谱曲 · 8-Bit 芯片音乐</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/playlist.css">
+<link rel="stylesheet" href="css/composer.css">
 </head>
 <body class="lang-zh" data-title-zh="谱曲 · 8-Bit 芯片音乐" data-title-en="Compose · 8-Bit Chiptune">
-<div class="app">
+<div class="app composer-page">
 
   <nav class="site-nav">
     <a class="brand" href="index.html">8-BIT<span class="mark">▮</span></a>
@@ -21,25 +22,164 @@
     <button class="lang-btn" id="langBtn">EN</button>
   </nav>
 
-  <main class="about-page">
-    <section class="hero" style="padding: 18px 0 30px;">
-      <h1>
-        <span class="zh">8-BIT <span class="hl">谱曲器</span></span>
-        <span class="en">8-BIT <span class="hl">COMPOSER</span></span>
-      </h1>
-      <p class="hero-sub">
-        <span class="zh">写下旋律、贝斯与鼓，调出你自己的曲风</span>
-        <span class="en">Write melody, bass and drums — shape your own sound</span>
-      </p>
-    </section>
+  <main>
+    <div class="composer-top">
+      <div>
+        <h1>
+          <span class="zh">8-BIT <span class="hl">谱曲器</span></span>
+          <span class="en">8-BIT <span class="hl">COMPOSER</span></span>
+        </h1>
+        <div class="sub">
+          <span class="zh">写下旋律、贝斯与鼓，调出你自己的曲风</span>
+          <span class="en">Write melody, bass and drums — shape your own sound</span>
+        </div>
+      </div>
+      <div class="composer-actions">
+        <button class="btn primary" id="btnPlay">▶ 试听</button>
+        <button class="icon-btn" id="btnUndo" title="撤销 / Undo">↶</button>
+        <button class="icon-btn" id="btnRedo" title="重做 / Redo">↷</button>
+        <button class="icon-btn" id="btnRandom">
+          <span class="zh">✦ 随机灵感</span><span class="en">✦ INSPIRE</span>
+        </button>
+        <button class="icon-btn" id="btnClear">
+          <span class="zh">清空</span><span class="en">CLEAR</span>
+        </button>
+      </div>
+    </div>
 
-    <div class="empty-state">
-      <div class="empty-title"><span class="zh">谱曲器正在搭建中</span><span class="en">COMPOSER IN PROGRESS</span></div>
-      <p>
-        <span class="zh">三轨网格编辑、音阶/自由卷帘切换与曲风维度面板即将上线。</span>
-        <span class="en">Three-lane grid editing, scale/chromatic modes and the style panel are on the way.</span>
-      </p>
-      <a class="btn" href="index.html"><span class="zh">先去听歌</span><span class="en">LISTEN FOR NOW</span></a>
+    <div class="composer-layout">
+      <aside class="panel">
+        <div class="panel-group">
+          <h3><span class="zh">节奏</span><span class="en">RHYTHM</span></h3>
+          <div class="field">
+            <label for="inBpm">BPM</label>
+            <input type="range" id="inBpm" min="60" max="200" step="1">
+            <output id="outBpm">120</output>
+          </div>
+          <div class="field">
+            <label for="inSwing">Swing</label>
+            <input type="range" id="inSwing" min="0" max="50" step="1">
+            <output id="outSwing">0%</output>
+          </div>
+        </div>
+
+        <div class="panel-group">
+          <h3><span class="zh">调性</span><span class="en">KEY</span></h3>
+          <div class="field">
+            <label for="inRoot"><span class="zh">根音</span><span class="en">Root</span></label>
+            <select id="inRoot"></select>
+          </div>
+          <div class="field">
+            <label for="inScale"><span class="zh">音阶</span><span class="en">Scale</span></label>
+            <select id="inScale"></select>
+          </div>
+          <div class="field">
+            <label for="inOctave"><span class="zh">主音八度</span><span class="en">Octave</span></label>
+            <select id="inOctave"></select>
+          </div>
+        </div>
+
+        <div class="panel-group">
+          <h3><span class="zh">音色</span><span class="en">TONE</span></h3>
+          <div class="field">
+            <label for="inLeadWave"><span class="zh">主音波形</span><span class="en">Lead wave</span></label>
+            <select id="inLeadWave"></select>
+          </div>
+          <div class="field">
+            <label for="inBassWave"><span class="zh">贝斯波形</span><span class="en">Bass wave</span></label>
+            <select id="inBassWave"></select>
+          </div>
+          <div class="field">
+            <label for="inCutoff"><span class="zh">亮度</span><span class="en">Cutoff</span></label>
+            <input type="range" id="inCutoff" min="0" max="100" step="1">
+            <output id="outCutoff">100%</output>
+          </div>
+          <div class="field">
+            <label for="inEcho">Echo</label>
+            <input type="range" id="inEcho" min="0" max="100" step="1">
+            <output id="outEcho">0%</output>
+          </div>
+          <div class="field">
+            <label for="inReverb">Reverb</label>
+            <input type="range" id="inReverb" min="0" max="100" step="1">
+            <output id="outReverb">0%</output>
+          </div>
+        </div>
+
+        <div class="panel-group">
+          <h3><span class="zh">平衡</span><span class="en">MIX</span></h3>
+          <div class="field">
+            <label for="inLeadVol">Lead</label>
+            <input type="range" id="inLeadVol" min="0" max="30" step="1">
+            <output id="outLeadVol">8</output>
+          </div>
+          <div class="field">
+            <label for="inBassVol">Bass</label>
+            <input type="range" id="inBassVol" min="0" max="40" step="1">
+            <output id="outBassVol">22</output>
+          </div>
+          <div class="field">
+            <label for="inDrumVol">Drums</label>
+            <input type="range" id="inDrumVol" min="0" max="100" step="1">
+            <output id="outDrumVol">100</output>
+          </div>
+          <div class="field">
+            <label for="inNoteLen"><span class="zh">音符长度</span><span class="en">Note len</span></label>
+            <input type="range" id="inNoteLen" min="50" max="190" step="5">
+            <output id="outNoteLen">0.92</output>
+          </div>
+        </div>
+
+        <div class="panel-group">
+          <h3><span class="zh">鼓模板</span><span class="en">DRUM PRESET</span></h3>
+          <div class="preset-row">
+            <button class="icon-btn" data-preset="basic">BASIC</button>
+            <button class="icon-btn" data-preset="half">HALF</button>
+            <button class="icon-btn" data-preset="rush">RUSH</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="editor">
+        <div class="lane-tabs">
+          <button class="lane-tab active" data-lane="lead">
+            <span class="zh">主旋律</span><span class="en">LEAD</span>
+          </button>
+          <button class="lane-tab" data-lane="bass">
+            <span class="zh">贝斯</span><span class="en">BASS</span>
+          </button>
+          <button class="lane-tab" data-lane="drums">
+            <span class="zh">鼓</span><span class="en">DRUMS</span>
+          </button>
+        </div>
+
+        <div class="editor-tools">
+          <div class="view-toggle" id="viewToggle">
+            <button class="icon-btn active" data-view="scale">
+              <span class="zh">音阶网格</span><span class="en">SCALE GRID</span>
+            </button>
+            <button class="icon-btn" data-view="chromatic">
+              <span class="zh">自由卷帘</span><span class="en">CHROMATIC</span>
+            </button>
+          </div>
+          <span class="spacer"></span>
+          <div class="bar-tools">
+            <button class="icon-btn" id="btnBarMinus" title="减少小节 / Remove bar">−</button>
+            <span class="bar-count" id="barCount">8 小节</span>
+            <button class="icon-btn" id="btnBarPlus" title="增加小节 / Add bar">+</button>
+            <button class="icon-btn" id="btnBarCopy" title="复制最后一小节 / Copy last bar">
+              <span class="zh">复制</span><span class="en">COPY</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-scroll" id="gridScroll"></div>
+
+        <div class="composer-status">
+          <span class="zh">点击放置音符 · 按住拖动连续绘制 · 右键删除 · <span class="accent">Ctrl+Z</span> 撤销 · 触摸设备轻点放置/删除</span>
+          <span class="en">Click to place · drag to paint · right-click to erase · <span class="accent">Ctrl+Z</span> undo · tap on touch devices</span>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -53,6 +193,11 @@
 <script src="js/config.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/i18n.js"></script>
+<script src="js/series.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/grid.js"></script>
+<script src="js/generate.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/composer.js"></script>
 </body>
 </html>
