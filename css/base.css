@@ -38,6 +38,13 @@ body {
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
 }
+/* SPA 壳：作为 body 的 flex 子项传递高度，使 .app 的 100% 高度与 margin:auto 居中照常生效 */
+#appRoot {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
 .app { width: 100%; max-width: 1020px; margin: auto; }
 
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
